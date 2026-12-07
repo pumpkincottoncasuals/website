@@ -151,14 +151,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (product: Product, size: string, color?: string, quantity: number = 1) => {
+    const resolvedColor = color || product.colors[0]?.name || 'Standard';
+    if (product.stockQuantity === 0 || !product.inStock) {
+      showToast(`"${product.name.slice(0, 28)}..." (${resolvedColor} / ${size}) is Out of Stock`);
+      return;
+    }
+
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex(
-        (item) => item.product.id === product.id && item.selectedSize === size
+        (item) =>
+          item.product.id === product.id &&
+          item.product.sku === product.sku &&
+          item.selectedSize === size &&
+          (item.selectedColor || '') === resolvedColor
       );
 
       if (existingIndex > -1) {
         const updated = [...prevCart];
-        updated[existingIndex].quantity += quantity;
+        const maxStock =
+          typeof product.stockQuantity === 'number' && product.stockQuantity > 0
+            ? product.stockQuantity
+            : Infinity;
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: Math.min(maxStock, updated[existingIndex].quantity + quantity),
+        };
         return updated;
       } else {
         return [
@@ -166,14 +183,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           {
             product,
             selectedSize: size,
-            selectedColor: color || product.colors[0]?.name,
+            selectedColor: resolvedColor,
             quantity,
           },
         ];
       }
     });
 
-    showToast(`Added "${product.name.slice(0, 30)}..." (${size}) to bag!`);
+    showToast(`Added "${product.name.slice(0, 30)}..." (${resolvedColor} • ${size}) to bag!`);
   };
 
   const updateCartQuantity = (productId: string, size: string, quantity: number) => {

@@ -12,6 +12,7 @@ import {
   ProductStatus,
 } from '@/types/product';
 import { ProductFormModal } from '@/components/inventory/product-form-modal';
+import { parseSizes } from '@/lib/validation';
 import {
   Plus,
   Search,
@@ -442,9 +443,18 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
 
                         {/* Color / Size */}
                         <td className="px-4 py-3 text-xs text-slate-700 capitalize">
-                          <span className="font-medium">{product.color}</span>
-                          <span className="mx-1 text-slate-300">/</span>
-                          <span className="uppercase">{product.size}</span>
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span className="font-medium">{product.color}</span>
+                            <span className="text-slate-300">/</span>
+                            {parseSizes(product.size).map((sz) => (
+                              <span
+                                key={sz}
+                                className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium uppercase text-slate-700"
+                              >
+                                {sz}
+                              </span>
+                            ))}
+                          </div>
                         </td>
 
                         {/* Price */}
@@ -628,13 +638,15 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
             setFormOpen(false);
             setEditingProduct(null);
           }}
-          onSaved={(saved, isNew) => {
+          onSaved={(savedProducts, isNew) => {
             setFormOpen(false);
             setEditingProduct(null);
+            const count = savedProducts.length;
+            const groupLabel = savedProducts[0]?.product_group_id || 'product';
             setToast(
               isNew
-                ? `Created product ${saved.sku}`
-                : `Updated product ${saved.sku}`
+                ? `Created ${count} variant(s) for group ${groupLabel}`
+                : `Updated ${count} variant(s) for group ${groupLabel}`
             );
             reloadProducts();
           }}

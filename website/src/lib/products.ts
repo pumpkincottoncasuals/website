@@ -39,6 +39,20 @@ const COLOR_HEX_MAP: Record<string, string> = {
   orange: '#FF7043',
 };
 
+export function parseSizes(rawSize: string): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const part of rawSize.split(',')) {
+    const trimmed = part.trim();
+    const key = trimmed.toLowerCase();
+    if (trimmed && !seen.has(key)) {
+      seen.add(key);
+      result.push(trimmed);
+    }
+  }
+  return result;
+}
+
 function getColorHex(color: string): string {
   const key = color.trim().toLowerCase();
   return COLOR_HEX_MAP[key] || '#9E9E9E';
@@ -68,7 +82,9 @@ export function mapDbProductToProduct(
 
   const activeGroup = siblingRows.length > 0 ? siblingRows : [row];
   const uniqueSizes = Array.from(
-    new Set(activeGroup.map((r) => r.size.toUpperCase()))
+    new Set(
+      activeGroup.flatMap((r) => parseSizes(r.size).map((s) => s.toUpperCase()))
+    )
   );
   const uniqueColors = Array.from(
     new Set(activeGroup.map((r) => r.color.toLowerCase()))
@@ -115,7 +131,10 @@ export function mapDbProductToProduct(
       'Wash inside out with similar colors',
       'Do not bleach',
     ],
-    sizes: uniqueSizes.length > 0 ? uniqueSizes : [row.size.toUpperCase()],
+    sizes:
+      uniqueSizes.length > 0
+        ? uniqueSizes
+        : parseSizes(row.size).map((s) => s.toUpperCase()),
     colors:
       uniqueColors.length > 0
         ? uniqueColors
@@ -173,7 +192,8 @@ export async function fetchActiveProducts(
         query = query.eq('color', filters.color.trim().toLowerCase());
       }
       if (filters.size) {
-        query = query.eq('size', filters.size.trim().toLowerCase());
+        const safeSize = filters.size.trim().toLowerCase().replace(/[%_]/g, '\\$&');
+        query = query.ilike('size', `%${safeSize}%`);
       }
       if (filters.q) {
         const safeQ = filters.q.trim().replace(/[%_]/g, '\\$&');
@@ -182,9 +202,25 @@ export async function fetchActiveProducts(
 
       const { data, error } = await query;
       if (!error && data && data.length > 0) {
-        return (data as DbProductRow[]).map((row) =>
-          mapDbProductToProduct(row)
-        );
+        const targetSize = filters.size?.trim().toLowerCase();
+        const rows = targetSize
+          ? (data as DbProductRow[]).filter((row) =>
+              parseSizes(row.size).some((s) => s.toLowerCase() === targetSize)
+            )
+          : (data as DbProductRow[]);
+
+        const groups = new Map<string, DbProductRow[]>();
+        for (const row of rows) {
+          const list = groups.get(row.product_group_id) ?? [];
+          list.push(row);
+          groups.set(row.product_group_id, list);
+        }
+
+        return Array.from(groups.values()).map((groupRows) => {
+          const representative =
+            groupRows.find((r) => Number(r.stock_quantity) > 0) ?? groupRows[0];
+          return mapDbProductToProduct(representative, groupRows);
+        });
       }
     } catch {
       // Fallback to mock catalog if DB is not yet migrated

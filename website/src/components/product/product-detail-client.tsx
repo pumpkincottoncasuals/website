@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -22,6 +22,19 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
+function parseVariantSizes(rawSize: string): string[] {
+  return rawSize
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function formatColorName(color: string): string {
+  const trimmed = color.trim();
+  if (!trimmed) return 'Standard';
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+}
+
 export function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
 
@@ -35,10 +48,26 @@ export function ProductDetailClient({ product }: { product: Product }) {
     showToast,
   } = useStore();
 
+  const initialVariant = useMemo(
+    () =>
+      product.variants?.find(
+        (v) => v.sku.toLowerCase() === product.sku.toLowerCase()
+      ) ?? product.variants?.[0],
+    [product.variants, product.sku]
+  );
+
   const [selectedImage, setSelectedImage] = useState<number>(0);
-  const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || '2-3Y');
-  const [selectedColor, setSelectedColor] = useState<string>(
-    product.colors[0]?.name || 'Standard'
+  const [selectedSize, setSelectedSize] = useState<string>(() => {
+    if (initialVariant) {
+      const vSizes = parseVariantSizes(initialVariant.size);
+      if (vSizes.length > 0) return vSizes[0].toUpperCase();
+    }
+    return product.sizes[0] || '2-3Y';
+  });
+  const [selectedColor, setSelectedColor] = useState<string>(() =>
+    initialVariant
+      ? formatColorName(initialVariant.color)
+      : product.colors[0]?.name || 'Standard'
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [pincodeInput, setPincodeInput] = useState<string>(location.pincode);
@@ -47,27 +76,168 @@ export function ProductDetailClient({ product }: { product: Product }) {
   );
   const [activeTab, setActiveTab] = useState<'details' | 'specs' | 'care' | 'reviews'>('details');
 
+  const activeVariant = useMemo(() => {
+    if (!product.variants || product.variants.length === 0) return null;
+    const cNorm = selectedColor.trim().toLowerCase();
+    const sNorm = selectedSize.trim().toLowerCase();
+    return (
+      product.variants.find(
+        (v) =>
+          v.color.toLowerCase() === cNorm &&
+          parseVariantSizes(v.size).some((s) => s.toLowerCase() === sNorm)
+      ) ??
+      product.variants.find((v) => v.color.toLowerCase() === cNorm) ??
+      initialVariant ??
+      null
+    );
+  }, [product.variants, selectedColor, selectedSize, initialVariant]);
+
+  const activePrice = activeVariant?.price ?? product.price;
+  const activeOriginalPrice = activeVariant?.originalPrice ?? product.originalPrice;
+  const activeDiscountPercent =
+    activeOriginalPrice > activePrice
+      ? Math.round(((activeOriginalPrice - activePrice) / activeOriginalPrice) * 100)
+      : product.discountPercent;
+  const activeStockQuantity = activeVariant?.stockQuantity ?? product.stockQuantity;
+  const activeImages =
+    activeVariant?.images && activeVariant.images.length > 0
+      ? activeVariant.images
+      : product.images;
+  const activeSku = activeVariant?.sku ?? product.sku;
+
   const wishlisted = isInWishlist(product.id);
-  const isOutOfStock = product.stockQuantity === 0 || !product.inStock;
+  const isOutOfStock = activeStockQuantity === 0 || !product.inStock;
   const maxSelectableQty =
-    typeof product.stockQuantity === 'number' && product.stockQuantity > 0
-      ? product.stockQuantity
+    typeof activeStockQuantity === 'number' && activeStockQuantity > 0
+      ? activeStockQuantity
       : 99;
 
-  const findVariantSku = (targetColor: string, targetSize: string): string | null => {
-    if (!product.variants || product.variants.length <= 1) return null;
-    const cNorm = targetColor.trim().toLowerCase();
-    const sNorm = targetSize.trim().toLowerCase();
-    const exact = product.variants.find(
-      (v) => v.color.toLowerCase() === cNorm && v.size.toLowerCase() === sNorm
-    );
-    if (exact && exact.sku !== product.sku) return exact.sku;
-    const byColor = product.variants.find((v) => v.color.toLowerCase() === cNorm);
-    if (byColor && byColor.sku !== product.sku) return byColor.sku;
-    const bySize = product.variants.find((v) => v.size.toLowerCase() === sNorm);
-    if (bySize && bySize.sku !== product.sku) return bySize.sku;
-    return null;
+  // Map each size (uppercase) to its availability in the currently selected color
+  const sizeAvailabilityForColor = useMemo(() => {
+    const map = new Map<string, { inCurrentColor: boolean; inStock: boolean }>();
+    if (!product.variants || product.variants.length === 0) {
+      for (const sz of product.sizes) {
+        map.set(sz.toUpperCase(), { inCurrentColor: true, inStock: !isOutOfStock });
+      }
+      return map;
+    }
+
+    const cNorm = selectedColor.trim().toLowerCase();
+    for (const sz of product.sizes) {
+      const sNorm = sz.trim().toLowerCase();
+      const matchingInColor = product.variants.filter(
+        (v) =>
+          v.color.toLowerCase() === cNorm &&
+          parseVariantSizes(v.size).some((vs) => vs.toLowerCase() === sNorm)
+      );
+      if (matchingInColor.length > 0) {
+        map.set(sz.toUpperCase(), {
+          inCurrentColor: true,
+          inStock: matchingInColor.some((v) => v.stockQuantity > 0),
+        });
+      } else {
+        const matchingAnyColor = product.variants.filter((v) =>
+          parseVariantSizes(v.size).some((vs) => vs.toLowerCase() === sNorm)
+        );
+        map.set(sz.toUpperCase(), {
+          inCurrentColor: false,
+          inStock: matchingAnyColor.some((v) => v.stockQuantity > 0),
+        });
+      }
+    }
+    return map;
+  }, [product.variants, product.sizes, selectedColor, isOutOfStock]);
+
+  const syncUrlSku = (sku: string) => {
+    if (typeof window !== 'undefined' && sku) {
+      window.history.replaceState(null, '', `/product/${encodeURIComponent(sku)}`);
+    }
   };
+
+  const handleSelectColor = (colorName: string) => {
+    setSelectedColor(colorName);
+    setSelectedImage(0);
+
+    if (!product.variants || product.variants.length === 0) return;
+
+    const cNorm = colorName.trim().toLowerCase();
+    const sNorm = selectedSize.trim().toLowerCase();
+    const colorVariants = product.variants.filter(
+      (v) => v.color.toLowerCase() === cNorm
+    );
+    if (colorVariants.length === 0) return;
+
+    const exact = colorVariants.find((v) =>
+      parseVariantSizes(v.size).some((s) => s.toLowerCase() === sNorm)
+    );
+    const chosen =
+      exact ??
+      colorVariants.find((v) => v.stockQuantity > 0) ??
+      colorVariants[0];
+
+    if (!exact) {
+      const availableSizes = parseVariantSizes(chosen.size);
+      if (availableSizes.length > 0) {
+        setSelectedSize(availableSizes[0].toUpperCase());
+      }
+    }
+    if (chosen.stockQuantity > 0 && quantity > chosen.stockQuantity) {
+      setQuantity(chosen.stockQuantity);
+    }
+    syncUrlSku(chosen.sku);
+  };
+
+  const handleSelectSize = (size: string) => {
+    setSelectedSize(size);
+    if (!product.variants || product.variants.length === 0) return;
+
+    const cNorm = selectedColor.trim().toLowerCase();
+    const sNorm = size.trim().toLowerCase();
+    const exact = product.variants.find(
+      (v) =>
+        v.color.toLowerCase() === cNorm &&
+        parseVariantSizes(v.size).some((s) => s.toLowerCase() === sNorm)
+    );
+
+    if (exact) {
+      if (exact.stockQuantity > 0 && quantity > exact.stockQuantity) {
+        setQuantity(exact.stockQuantity);
+      }
+      syncUrlSku(exact.sku);
+      return;
+    }
+
+    // If size is not available in current color, switch to the first color that has it
+    const fallback =
+      product.variants.find(
+        (v) =>
+          v.stockQuantity > 0 &&
+          parseVariantSizes(v.size).some((s) => s.toLowerCase() === sNorm)
+      ) ??
+      product.variants.find((v) =>
+        parseVariantSizes(v.size).some((s) => s.toLowerCase() === sNorm)
+      );
+
+    if (fallback) {
+      setSelectedColor(formatColorName(fallback.color));
+      setSelectedImage(0);
+      if (fallback.stockQuantity > 0 && quantity > fallback.stockQuantity) {
+        setQuantity(fallback.stockQuantity);
+      }
+      syncUrlSku(fallback.sku);
+    }
+  };
+
+  const buildActiveProduct = (): Product => ({
+    ...product,
+    sku: activeSku,
+    price: activePrice,
+    originalPrice: activeOriginalPrice,
+    discountPercent: activeDiscountPercent,
+    images: activeImages,
+    stockQuantity: activeStockQuantity,
+    inStock: !isOutOfStock,
+  });
 
   const handlePincodeCheck = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,12 +257,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    addToCart(product, selectedSize, selectedColor, quantity);
+    addToCart(buildActiveProduct(), selectedSize, selectedColor, quantity);
   };
 
   const handleBuyNow = () => {
     if (isOutOfStock) return;
-    addToCart(product, selectedSize, selectedColor, quantity);
+    addToCart(buildActiveProduct(), selectedSize, selectedColor, quantity);
     router.push('/checkout');
   };
 
@@ -127,7 +297,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             {/* Main Image (radius: 12px per Section 5 & 9.3) */}
             <div className="relative aspect-4/5 w-full overflow-hidden rounded-[12px] border border-[#DADADA] bg-[#F8F8F8]">
               <Image
-                src={product.images[selectedImage] || product.images[0]}
+                src={activeImages[selectedImage] || activeImages[0]}
                 alt={product.name}
                 fill
                 priority
@@ -161,11 +331,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             {/* Thumbnail Strip */}
-            {product.images.length > 1 && (
+            {activeImages.length > 1 && (
               <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-                {product.images.map((img, idx) => (
+                {activeImages.map((img, idx) => (
                   <button
-                    key={img}
+                    key={`${img}-${idx}`}
                     onClick={() => setSelectedImage(idx)}
                     className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-[6px] border transition-all ${
                       selectedImage === idx
@@ -233,8 +403,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 ) : (
                   <span className="text-[#208833] font-semibold">
                     In Stock
-                    {typeof product.stockQuantity === 'number'
-                      ? ` (${product.stockQuantity} left)`
+                    {typeof activeStockQuantity === 'number'
+                      ? ` (${activeStockQuantity} left)`
                       : ''}
                   </span>
                 )}
@@ -244,15 +414,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <div className="mt-4 border-y border-[#F5F5F5] py-3">
                 <div className="flex items-baseline gap-3">
                   <span className="text-[24px] font-bold text-[#212121] leading-none">
-                    ₹{product.price}
+                    ₹{activePrice}
                   </span>
-                  {product.originalPrice > product.price && (
+                  {activeOriginalPrice > activePrice && (
                     <>
                       <span className="text-[14px] text-[#959595] line-through">
-                        MRP ₹{product.originalPrice}
+                        MRP ₹{activeOriginalPrice}
                       </span>
                       <span className="text-[14px] font-bold text-[#E03400]">
-                        {product.discountPercent}% OFF
+                        {activeDiscountPercent}% OFF
                       </span>
                     </>
                   )}
@@ -268,15 +438,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <span className="text-xs font-semibold text-[#363636] block mb-1.5">
                     Select Color: <strong className="text-[#212121] font-bold">{selectedColor}</strong>
                   </span>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {product.colors.map((c) => (
                       <button
                         key={c.name}
-                        onClick={() => {
-                          setSelectedColor(c.name);
-                          const nextSku = findVariantSku(c.name, selectedSize);
-                          if (nextSku) router.push(`/product/${nextSku}`);
-                        }}
+                        type="button"
+                        onClick={() => handleSelectColor(c.name)}
                         className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-all ${
                           selectedColor.toLowerCase() === c.name.toLowerCase()
                             ? 'border-[#212121] bg-[#F8F8F8] font-semibold text-[#212121]'
@@ -301,6 +468,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     Select Age / Size: <strong className="text-[#212121]">{selectedSize}</strong>
                   </span>
                   <button
+                    type="button"
                     onClick={() => setIsSizeGuideOpen(true)}
                     className="flex items-center gap-1 text-[12px] font-semibold text-[#146AFF] hover:underline"
                   >
@@ -310,23 +478,39 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((size) => (
-                    <button
-                      key={size}
-                      onClick={() => {
-                        setSelectedSize(size);
-                        const nextSku = findVariantSku(selectedColor, size);
-                        if (nextSku) router.push(`/product/${nextSku}`);
-                      }}
-                      className={`min-w-[56px] rounded-[28px] border px-4 py-2 text-xs font-semibold transition-all ${
-                        selectedSize.toLowerCase() === size.toLowerCase()
-                          ? 'border-[#212121] bg-[#212121] text-white shadow-xs'
-                          : 'border-[#DADADA] bg-white text-[#484848] hover:border-[#6FC341]'
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  ))}
+                  {product.sizes.map((size) => {
+                    const isSelected =
+                      selectedSize.toLowerCase() === size.toLowerCase();
+                    const avail = sizeAvailabilityForColor.get(size.toUpperCase());
+                    const inCurrentColor = avail?.inCurrentColor ?? true;
+                    const inStock = avail?.inStock ?? true;
+
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => handleSelectSize(size)}
+                        title={
+                          !inCurrentColor
+                            ? `Available in another color`
+                            : !inStock
+                              ? `Out of stock in ${selectedColor}`
+                              : undefined
+                        }
+                        className={`min-w-[56px] rounded-[28px] border px-4 py-2 text-xs font-semibold transition-all ${
+                          isSelected
+                            ? 'border-[#212121] bg-[#212121] text-white shadow-xs'
+                            : !inCurrentColor
+                              ? 'border-dashed border-[#DADADA] bg-[#FAFAFA] text-[#9E9E9E] hover:border-[#6FC341] hover:text-[#484848]'
+                              : !inStock
+                                ? 'border-[#E0E0E0] bg-[#F8F8F8] text-[#9E9E9E] line-through'
+                                : 'border-[#DADADA] bg-white text-[#484848] hover:border-[#6FC341]'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

@@ -51,7 +51,7 @@ export default function CheckoutPage() {
   const finalDeliveryFee = deliverySpeed === 'express' ? deliveryFee + 99 : deliveryFee;
   const finalTotal = Math.max(0, totalPayable + (deliverySpeed === 'express' ? 99 : 0));
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName || !formData.mobile || !formData.houseNo || !formData.pincode) {
       showToast('Please complete all required shipping fields');
@@ -59,14 +59,49 @@ export default function CheckoutPage() {
     }
 
     setIsSubmitting(true);
-    // Simulate order placement
-    setTimeout(() => {
-      const orderId = `PUM-${Math.floor(100000 + Math.random() * 900000)}`;
-      localStorage.setItem('last_order_id', orderId);
-      localStorage.setItem('last_order_amount', String(finalTotal));
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer: formData,
+          items: cart.map((item) => ({
+            sku: item.product.sku,
+            name: item.product.name,
+            color: item.selectedColor || item.product.colors[0]?.name || 'Standard',
+            size: item.selectedSize,
+            quantity: item.quantity,
+            price: item.product.price,
+            originalPrice: item.product.originalPrice,
+            image: item.product.images[0],
+          })),
+          deliverySpeed,
+          paymentMethod,
+          couponCode: appliedCoupon?.code || null,
+          subtotal: cartOriginalTotal,
+          discount: cartDiscount + couponDiscount,
+          deliveryFee: finalDeliveryFee,
+          total: finalTotal,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Unable to place order. Check stock availability.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      const order = data.order;
+      localStorage.setItem('last_order_id', order.orderId);
+      localStorage.setItem('last_order_amount', String(order.total));
+      localStorage.setItem('last_order_details', JSON.stringify(order));
       clearCart();
-      router.push(`/order-success?orderId=${orderId}`);
-    }, 1200);
+      router.push(`/order-success?orderId=${encodeURIComponent(order.orderId)}`);
+    } catch {
+      showToast('Network error while placing order. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   if (cart.length === 0) {
@@ -384,16 +419,22 @@ export default function CheckoutPage() {
                   Order Items ({cartCount})
                 </h3>
 
-                <div className="max-h-48 overflow-y-auto space-y-3 pr-1 divide-y divide-[#F5F5F5]">
+                <div className="max-h-56 overflow-y-auto space-y-3 pr-1 divide-y divide-[#F5F5F5]">
                   {cart.map((item) => (
-                    <div key={`${item.product.id}-${item.selectedSize}`} className="pt-2 flex gap-3 text-xs">
+                    <div
+                      key={`${item.product.sku}-${item.selectedColor || ''}-${item.selectedSize}`}
+                      className="pt-2 flex gap-3 text-xs"
+                    >
                       <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xs border border-[#E0E0E0]">
                         <Image src={item.product.images[0]} alt={item.product.name} fill className="object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-[#212121] truncate">{item.product.name}</p>
                         <p className="text-[11px] text-[#757575]">
-                          Size: {item.selectedSize} • Qty: {item.quantity}
+                          Color: {item.selectedColor || item.product.colors[0]?.name || 'Standard'} • Size: {item.selectedSize} • Qty: {item.quantity}
+                        </p>
+                        <p className="text-[10px] font-mono text-[#757575]">
+                          SKU: {item.product.sku.toUpperCase()}
                         </p>
                         <p className="text-xs font-bold text-[#212121] mt-0.5">
                           ₹{item.product.price * item.quantity}

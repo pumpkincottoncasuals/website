@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
   const q = (searchParams.get('q') || '').trim();
   const category = (searchParams.get('category') || '').trim().toLowerCase();
   const status = (searchParams.get('status') || '').trim().toLowerCase();
+  const groupId = (searchParams.get('group_id') || '').trim().toLowerCase();
   const outOfStock = searchParams.get('out_of_stock') === 'true';
 
   const supabase = createAdminClient();
@@ -24,6 +25,10 @@ export async function GET(request: NextRequest) {
     .from('products')
     .select('*', { count: 'exact' })
     .order('updated_at', { ascending: false });
+
+  if (groupId) {
+    query = query.eq('product_group_id', groupId);
+  }
 
   if (q) {
     const safeQ = q.replace(/[%_]/g, '\\$&');
