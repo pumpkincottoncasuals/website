@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
-import { MOCK_PRODUCTS } from '@/data/products';
+import { useStoreProducts } from '@/lib/use-products';
 import {
   MapPin,
   Search,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 
 export function Header() {
+  const products = useStoreProducts();
   const router = useRouter();
   const {
     cartCount,
@@ -50,7 +51,7 @@ export function Header() {
   }, []);
 
   const searchResults = searchQuery.trim().length > 1
-    ? MOCK_PRODUCTS.filter(
+    ? products.filter(
         (p) =>
           p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           p.category.toLowerCase().includes(searchQuery.toLowerCase()) ||

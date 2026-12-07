@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MOCK_PRODUCTS, CATEGORIES_LIST, MOCK_REVIEWS } from '@/data/products';
+import { CATEGORIES_LIST, MOCK_REVIEWS } from '@/data/products';
+import { useStoreProducts } from '@/lib/use-products';
 import { ProductCard } from '@/components/product/product-card';
 import { useStore } from '@/context/store-context';
 import {
@@ -58,6 +59,7 @@ const HERO_SLIDES = [
 ];
 
 export default function Home() {
+  const products = useStoreProducts();
   const { showToast } = useStore();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<'all' | 'girls' | 'boys' | 'baby' | 'organic'>('all');
@@ -88,10 +90,10 @@ export default function Home() {
   }, []);
 
   const filteredProducts = activeTab === 'all'
-    ? MOCK_PRODUCTS
+    ? products
     : activeTab === 'organic'
-    ? MOCK_PRODUCTS.filter((p) => p.isOrganic)
-    : MOCK_PRODUCTS.filter((p) => p.category === activeTab);
+    ? products.filter((p) => p.isOrganic)
+    : products.filter((p) => p.category === activeTab);
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -345,7 +347,7 @@ export default function Home() {
               href="/shop"
               className="inline-flex items-center gap-2 rounded-xs border border-[#363636] bg-white px-8 py-2.5 text-xs font-bold uppercase tracking-wider text-[#363636] hover:bg-[#363636] hover:text-white transition-colors"
             >
-              <span>View Full Catalogue ({MOCK_PRODUCTS.length} Outfits)</span>
+              <span>View Full Catalogue ({products.length} Outfits)</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

@@ -3,7 +3,7 @@
 import React, { Suspense, useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { MOCK_PRODUCTS } from '@/data/products';
+import { useStoreProducts } from '@/lib/use-products';
 import { ProductCard } from '@/components/product/product-card';
 import {
   Filter,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 function CatalogueContent() {
+  const products = useStoreProducts();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const initialQuery = searchParams.get('q') || '';
@@ -54,7 +55,7 @@ function CatalogueContent() {
 
   // Filter logic
   const filteredProducts = useMemo(() => {
-    return MOCK_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       // Search query
       if (initialQuery) {
         const q = initialQuery.toLowerCase();
@@ -123,6 +124,7 @@ function CatalogueContent() {
       return b.reviewCount - a.reviewCount; // 'popular'
     });
   }, [
+    products,
     initialQuery,
     selectedCategory,
     onlyOrganic,

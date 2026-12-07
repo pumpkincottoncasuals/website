@@ -19,10 +19,12 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const wishlisted = isInWishlist(product.id);
+  const isOutOfStock = product.stockQuantity === 0 || !product.inStock;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isOutOfStock) return;
     addToCart(product, selectedSize);
   };
 
@@ -66,6 +68,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
           {/* Badges */}
           <div className="absolute top-2 left-2 flex flex-col gap-1 pointer-events-none">
+            {isOutOfStock && (
+              <span className="rounded-xs bg-[#FC3B3B] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                Out of Stock
+              </span>
+            )}
             {product.isOrganic && (
               <span className="rounded-xs bg-[#208833] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 🌱 100% Organic
@@ -177,10 +184,17 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       <div className="mt-3 px-1">
         <button
           onClick={handleQuickAdd}
-          className="flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-[#6FC341] py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#5bb32f] active:scale-[0.98]"
+          disabled={isOutOfStock}
+          className={`flex w-full items-center justify-center gap-1.5 rounded-[4px] py-2 text-[12px] font-medium text-white transition-colors ${
+            isOutOfStock
+              ? 'cursor-not-allowed bg-[#9E9E9E]'
+              : 'bg-[#6FC341] hover:bg-[#5bb32f] active:scale-[0.98]'
+          }`}
         >
           <ShoppingBag className="h-3.5 w-3.5" />
-          <span>Add to Bag ({selectedSize})</span>
+          <span>
+            {isOutOfStock ? 'Out of Stock' : `Add to Bag (${selectedSize})`}
+          </span>
         </button>
       </div>
     </div>

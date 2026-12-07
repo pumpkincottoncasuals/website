@@ -48,6 +48,26 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [activeTab, setActiveTab] = useState<'details' | 'specs' | 'care' | 'reviews'>('details');
 
   const wishlisted = isInWishlist(product.id);
+  const isOutOfStock = product.stockQuantity === 0 || !product.inStock;
+  const maxSelectableQty =
+    typeof product.stockQuantity === 'number' && product.stockQuantity > 0
+      ? product.stockQuantity
+      : 99;
+
+  const findVariantSku = (targetColor: string, targetSize: string): string | null => {
+    if (!product.variants || product.variants.length <= 1) return null;
+    const cNorm = targetColor.trim().toLowerCase();
+    const sNorm = targetSize.trim().toLowerCase();
+    const exact = product.variants.find(
+      (v) => v.color.toLowerCase() === cNorm && v.size.toLowerCase() === sNorm
+    );
+    if (exact && exact.sku !== product.sku) return exact.sku;
+    const byColor = product.variants.find((v) => v.color.toLowerCase() === cNorm);
+    if (byColor && byColor.sku !== product.sku) return byColor.sku;
+    const bySize = product.variants.find((v) => v.size.toLowerCase() === sNorm);
+    if (bySize && bySize.sku !== product.sku) return bySize.sku;
+    return null;
+  };
 
   const handlePincodeCheck = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,10 +86,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     addToCart(product, selectedSize, selectedColor, quantity);
   };
 
   const handleBuyNow = () => {
+    if (isOutOfStock) return;
     addToCart(product, selectedSize, selectedColor, quantity);
     router.push('/checkout');
   };
@@ -206,7 +228,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   {product.reviewCount} Verified Parent Ratings
                 </span>
                 <span className="text-[#D4D4D4]">•</span>
-                <span className="text-[#208833] font-semibold">In Stock</span>
+                {isOutOfStock ? (
+                  <span className="text-[#FC3B3B] font-semibold">Out of Stock</span>
+                ) : (
+                  <span className="text-[#208833] font-semibold">
+                    In Stock
+                    {typeof product.stockQuantity === 'number'
+                      ? ` (${product.stockQuantity} left)`
+                      : ''}
+                  </span>
+                )}
               </div>
 
               {/* Price Block (Per Section 8.7 & 9.3) */}
@@ -241,9 +272,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     {product.colors.map((c) => (
                       <button
                         key={c.name}
-                        onClick={() => setSelectedColor(c.name)}
+                        onClick={() => {
+                          setSelectedColor(c.name);
+                          const nextSku = findVariantSku(c.name, selectedSize);
+                          if (nextSku) router.push(`/product/${nextSku}`);
+                        }}
                         className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-all ${
-                          selectedColor === c.name
+                          selectedColor.toLowerCase() === c.name.toLowerCase()
                             ? 'border-[#212121] bg-[#F8F8F8] font-semibold text-[#212121]'
                             : 'border-[#DADADA] text-[#575757] hover:border-[#6FC341]'
                         }`}
@@ -278,9 +313,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   {product.sizes.map((size) => (
                     <button
                       key={size}
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => {
+                        setSelectedSize(size);
+                        const nextSku = findVariantSku(selectedColor, size);
+                        if (nextSku) router.push(`/product/${nextSku}`);
+                      }}
                       className={`min-w-[56px] rounded-[28px] border px-4 py-2 text-xs font-semibold transition-all ${
-                        selectedSize === size
+                        selectedSize.toLowerCase() === size.toLowerCase()
                           ? 'border-[#212121] bg-[#212121] text-white shadow-xs'
                           : 'border-[#DADADA] bg-white text-[#484848] hover:border-[#6FC341]'
                       }`}
@@ -303,8 +342,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   </button>
                   <span className="px-3 text-xs font-bold text-[#212121]">{quantity}</span>
                   <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="px-2.5 py-1 text-xs text-[#575757] hover:bg-[#F8F8F8]"
+                    onClick={() =>
+                      setQuantity(Math.min(maxSelectableQty, quantity + 1))
+                    }
+                    disabled={isOutOfStock || quantity >= maxSelectableQty}
+                    className="px-2.5 py-1 text-xs text-[#575757] hover:bg-[#F8F8F8] disabled:opacity-40"
                   >
                     +
                   </button>
@@ -315,14 +357,24 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
                 <button
                   onClick={handleAddToCart}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-xs bg-[#6FC341] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#5bb32f] transition-colors"
+                  disabled={isOutOfStock}
+                  className={`flex-1 flex items-center justify-center gap-2 rounded-xs py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors ${
+                    isOutOfStock
+                      ? 'cursor-not-allowed bg-[#9E9E9E]'
+                      : 'bg-[#6FC341] hover:bg-[#5bb32f]'
+                  }`}
                 >
                   <ShoppingBag className="h-4 w-4" />
-                  <span>ADD TO CART</span>
+                  <span>{isOutOfStock ? 'OUT OF STOCK' : 'ADD TO CART'}</span>
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-xs bg-[#FF5924] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#e64714] transition-colors"
+                  disabled={isOutOfStock}
+                  className={`flex-1 flex items-center justify-center gap-2 rounded-xs py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors ${
+                    isOutOfStock
+                      ? 'cursor-not-allowed bg-[#BDBDBD]'
+                      : 'bg-[#FF5924] hover:bg-[#e64714]'
+                  }`}
                 >
                   <Zap className="h-4 w-4" />
                   <span>BUY NOW</span>

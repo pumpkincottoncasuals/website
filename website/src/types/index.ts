@@ -1,3 +1,14 @@
+export interface ProductVariant {
+  id: string;
+  sku: string;
+  color: string;
+  size: string;
+  price: number;
+  originalPrice: number;
+  stockQuantity: number;
+  images: string[];
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -18,6 +29,10 @@ export interface Product {
   sizes: string[];
   colors: { name: string; hex: string }[];
   inStock: boolean;
+  stockQuantity?: number;
+  productGroupId?: string;
+  status?: 'active' | 'draft' | 'archived';
+  variants?: ProductVariant[];
   isNewArrival?: boolean;
   isBestSeller?: boolean;
   isOrganic?: boolean;
