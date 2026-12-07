@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CATEGORIES_LIST, MOCK_REVIEWS } from '@/data/products';
+import { CATEGORIES_LIST } from '@/data/products';
 import { useStoreProducts } from '@/lib/use-products';
 import { ProductCard } from '@/components/product/product-card';
 import { useStore } from '@/context/store-context';
@@ -12,7 +12,6 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  Star,
   CheckCircle,
 } from 'lucide-react';
 
@@ -416,57 +415,6 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. PARENT REVIEWS & TESTIMONIALS */}
-      <section className="py-10 bg-white border-b border-[#F5F5F5]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7043]">
-              LOVED BY FAMILIES
-            </span>
-            <h2 className="text-[24px] font-normal text-[#363636] leading-[28px] mt-0.5">
-              Verified Parent Reviews
-            </h2>
-            <p className="text-xs text-[#757575] mt-1">
-              Over 2,50,000+ satisfied mothers & fathers across India trust Pumkin Cotton Casuals.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {MOCK_REVIEWS.map((review) => (
-              <div
-                key={review.id}
-                className="flex flex-col justify-between rounded-[5px] border border-[#DADADA] bg-[#FFFFFF] p-4 text-xs"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex text-[#FF7043]">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-3.5 w-3.5 ${
-                            i < review.rating ? 'fill-current' : 'text-[#D4D4D4]'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[10px] text-[#208833] font-semibold">✓ Verified Buyer</span>
-                  </div>
-                  <h4 className="font-semibold text-[#212121] mb-1 leading-snug">{review.title}</h4>
-                  <p className="text-[#575757] leading-relaxed text-[11px] line-clamp-4">
-                    &ldquo;{review.comment}&rdquo;
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-[#F5F5F5]">
-                  <p className="font-medium text-[#363636]">{review.author}</p>
-                  <p className="text-[10px] text-[#959595]">{review.location}</p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
-import { MOCK_REVIEWS, MOCK_PRODUCTS } from '@/data/products';
+import { useStoreProducts } from '@/lib/use-products';
 import { ProductCard } from '@/components/product/product-card';
 import { useStore } from '@/context/store-context';
 import {
@@ -266,7 +266,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
     router.push('/checkout');
   };
 
-  const relatedProducts = MOCK_PRODUCTS.filter(
+  const storeProducts = useStoreProducts();
+
+  const relatedProducts = storeProducts.filter(
     (p) => p.id !== product.id && (p.category === product.category || p.isOrganic)
   ).slice(0, 4);
 
@@ -713,32 +715,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
             )}
 
             {activeTab === 'reviews' && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {MOCK_REVIEWS.map((rev) => (
-                    <div key={rev.id} className="rounded-md border border-[#DADADA] bg-[#F8F8F8] p-4">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex text-[#FF7043]">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`h-3.5 w-3.5 ${
-                                i < rev.rating ? 'fill-current' : 'text-[#D4D4D4]'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <span className="text-[10px] text-[#757575]">{rev.date}</span>
-                      </div>
-                      <h5 className="font-bold text-[#212121] mb-1">{rev.title}</h5>
-                      <p className="text-xs text-[#575757] leading-relaxed mb-3">&ldquo;{rev.comment}&rdquo;</p>
-                      <div className="flex items-center justify-between text-[11px] text-[#757575] border-t border-[#E0E0E0] pt-2">
-                        <span>{rev.author}</span>
-                        <span className="text-[#208833] font-medium">✓ Verified Purchase</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              <div className="rounded-md border border-[#DADADA] bg-[#F8F8F8] p-6 text-center text-xs text-[#757575]">
+                No customer reviews yet for this product.
               </div>
             )}
           </div>

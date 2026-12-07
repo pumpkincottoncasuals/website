@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { MOCK_PRODUCTS } from '@/data/products';
 import { Product } from '@/types';
 
 export function useStoreProducts() {
-  const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -13,17 +12,12 @@ export function useStoreProducts() {
     fetch('/api/products')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (
-          !cancelled &&
-          data &&
-          Array.isArray(data.products) &&
-          data.products.length > 0
-        ) {
+        if (!cancelled && data && Array.isArray(data.products)) {
           setProducts(data.products);
         }
       })
       .catch(() => {
-        // Keep MOCK_PRODUCTS fallback
+        // Keep empty state on fetch failure
       });
 
     return () => {
@@ -33,4 +27,3 @@ export function useStoreProducts() {
 
   return products;
 }
-

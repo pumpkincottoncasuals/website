@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { MOCK_PRODUCTS } from '@/data/products';
+import { fetchActiveProducts } from '@/lib/products';
 import { ProductCard } from '@/components/product/product-card';
 import { Sparkles, ShieldCheck, Heart } from 'lucide-react';
 
@@ -9,6 +9,35 @@ export function generateStaticParams() {
     { slug: 'new-arrivals-up-to-14y' },
     { slug: 'organic-cotton' },
   ];
+}
+
+async function BoutiqueCatalogLoader() {
+  const products = await fetchActiveProducts();
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-8">
+      <div className="flex items-center justify-between border-b border-[#DADADA] pb-3 mb-6 text-xs text-[#575757]">
+        <span>
+          Showing <strong className="text-[#363636]">{products.length}</strong> exclusive boutique pieces
+        </span>
+        <div className="flex items-center gap-1 text-[#208833] font-medium">
+          <Heart className="h-3.5 w-3.5" /> Handpicked by Pumkin Stylists
+        </div>
+      </div>
+
+      {products.length === 0 ? (
+        <div className="rounded-md border border-[#DADADA] bg-[#FAFAFA] py-12 text-center text-sm text-[#757575]">
+          No boutique pieces are available right now. Check back soon!
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default async function BoutiquePage({
@@ -62,22 +91,15 @@ export default async function BoutiquePage({
       </div>
 
       {/* Boutique Catalogue Grid */}
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-8">
-        <div className="flex items-center justify-between border-b border-[#DADADA] pb-3 mb-6 text-xs text-[#575757]">
-          <span>
-            Showing <strong className="text-[#363636]">{MOCK_PRODUCTS.length}</strong> exclusive boutique pieces
-          </span>
-          <div className="flex items-center gap-1 text-[#208833] font-medium">
-            <Heart className="h-3.5 w-3.5" /> Handpicked by Pumkin Stylists
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-8 text-center text-sm text-[#757575]">
+            Loading boutique catalogue...
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {MOCK_PRODUCTS.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </div>
+        }
+      >
+        <BoutiqueCatalogLoader />
+      </Suspense>
     </div>
   );
 }

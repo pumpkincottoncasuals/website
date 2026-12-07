@@ -1,5 +1,4 @@
 import { createClient } from '@supabase/supabase-js';
-import { MOCK_PRODUCTS } from '@/data/products';
 import { Product, ProductVariant } from '@/types';
 
 export interface DbProductRow {
@@ -223,43 +222,11 @@ export async function fetchActiveProducts(
         });
       }
     } catch {
-      // Fallback to mock catalog if DB is not yet migrated
+      return [];
     }
   }
 
-  return MOCK_PRODUCTS.filter((p) => {
-    if (filters.category) {
-      const cat = filters.category.toLowerCase();
-      const matchesCat =
-        (cat === 'girl' && p.category === 'girls') ||
-        (cat === 'boy' && p.category === 'boys') ||
-        p.category.toLowerCase() === cat ||
-        (p.season?.toLowerCase().includes(cat) ?? false);
-      if (!matchesCat) return false;
-    }
-    if (filters.color) {
-      const c = filters.color.toLowerCase();
-      if (!p.colors.some((col) => col.name.toLowerCase().includes(c))) {
-        return false;
-      }
-    }
-    if (filters.size) {
-      const s = filters.size.toLowerCase();
-      if (!p.sizes.some((sz) => sz.toLowerCase() === s)) {
-        return false;
-      }
-    }
-    if (filters.q) {
-      const q = filters.q.toLowerCase();
-      if (
-        !p.name.toLowerCase().includes(q) &&
-        !p.sku.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-    }
-    return true;
-  });
+  return [];
 }
 
 export async function fetchProductBySkuOrSlug(
@@ -296,19 +263,10 @@ export async function fetchProductBySkuOrSlug(
         };
       }
     } catch {
-      // Fallback to mock catalog
+      return null;
     }
   }
 
-  const mockMatch = MOCK_PRODUCTS.find(
-    (p) =>
-      p.slug.toLowerCase() === normalized || p.sku.toLowerCase() === normalized
-  );
-  if (!mockMatch) return null;
-
-  return {
-    product: mockMatch,
-    variants: [],
-  };
+  return null;
 }
 
