@@ -65,28 +65,28 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white shadow-xs">
+    <header className="sticky top-0 z-40 w-full overflow-x-clip bg-white shadow-xs">
       {/* 1. MAIN BRAND HEADER */}
-      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-2 sm:gap-4 px-3 py-3 sm:px-6">
         {/* Mobile menu toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-1.5 text-[#363636]"
+          className="lg:hidden p-1.5 text-[#363636] shrink-0"
           aria-label="Toggle Navigation"
         >
           {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
 
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF7043] text-white font-bold text-lg shadow-xs">
+        <Link href="/" className="flex items-center gap-2 min-w-0">
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#FF7043] text-white font-bold text-base sm:text-lg shadow-xs">
             🎃
           </div>
-          <div className="flex flex-col">
-            <span className="font-heading text-lg sm:text-xl font-bold tracking-tight text-[#363636] leading-none">
+          <div className="flex flex-col min-w-0">
+            <span className="font-heading text-base sm:text-xl font-bold tracking-tight text-[#363636] leading-none">
               <span className="text-[#FF7043]">{BUSINESS_INFO.brandName}</span>
             </span>
-            <span className="text-[10px] uppercase tracking-wider text-[#757575] font-medium mt-0.5">
+            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#757575] font-medium mt-0.5 truncate">
               {BUSINESS_INFO.businessName} • Kids Casuals
             </span>
           </div>

@@ -25,10 +25,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col font-sans bg-white text-[#363636]">
+      <body className="min-h-full flex flex-col font-sans bg-white text-[#363636] overflow-x-clip">
         <StoreProvider>
           <Header />
-          <main className="flex-1 w-full">{children}</main>
+          <main className="flex-1 w-full overflow-x-clip">{children}</main>
           <Footer />
           <CartDrawer />
           <LocationModal />
