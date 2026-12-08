@@ -79,9 +79,14 @@ export function Header() {
 
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2 min-w-0">
-          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#FF7043] text-white font-bold text-base sm:text-lg shadow-xs">
-            🎃
-          </div>
+          <Image
+            src="/logo.png"
+            alt={`${BUSINESS_INFO.brandName} Logo`}
+            width={40}
+            height={40}
+            priority
+            className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-full object-contain bg-white"
+          />
           <div className="flex flex-col min-w-0">
             <span className="font-heading text-base sm:text-xl font-bold tracking-tight text-[#363636] leading-none">
               <span className="text-[#FF7043]">{BUSINESS_INFO.brandName}</span>

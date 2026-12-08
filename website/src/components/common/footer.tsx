@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useStore } from '@/context/store-context';
 import { BUSINESS_INFO } from '@/lib/business-info';
 import {
@@ -91,8 +92,14 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand & Delivery Checker (Section 8.4 from design.md) */}
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xl">🎃</span>
+            <div className="flex items-center gap-2.5 mb-3">
+              <Image
+                src="/logo.png"
+                alt={`${BUSINESS_INFO.brandName} Logo`}
+                width={36}
+                height={36}
+                className="h-9 w-9 shrink-0 rounded-full object-contain bg-white p-0.5"
+              />
               <div>
                 <span className="text-base font-bold text-[#FF7043] tracking-wide block leading-none">
                   {BUSINESS_INFO.brandName}

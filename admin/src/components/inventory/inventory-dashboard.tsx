@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -19,7 +20,6 @@ import {
   Edit2,
   Archive,
   LogOut,
-  Package,
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
@@ -233,9 +233,14 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6FC341] text-white">
-              <Package className="h-5 w-5" />
-            </div>
+            <Image
+              src="/logo.png"
+              alt="PUMPKIN Logo"
+              width={36}
+              height={36}
+              priority
+              className="h-9 w-9 shrink-0 rounded-lg object-contain"
+            />
             <div>
               <h1 className="text-base font-bold text-slate-900">
                 PUMPKIN

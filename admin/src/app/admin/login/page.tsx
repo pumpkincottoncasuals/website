@@ -1,9 +1,10 @@
 'use client';
 
 import React, { Suspense, useState } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Lock, Mail, Loader2, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, Loader2 } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -45,9 +46,14 @@ function LoginForm() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#208833]">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="PUMPKIN Logo"
+            width={56}
+            height={56}
+            priority
+            className="mb-3 h-14 w-14 rounded-full object-contain"
+          />
           <h1 className="text-xl font-bold text-slate-900">
             PUMPKIN
           </h1>

@@ -16,6 +16,10 @@ export const metadata: Metadata = {
     'Shop comfortable kids casuals by PUMPKIN (Shri Bhagwati Textiles). Frocks, rompers, night suits, and everyday kids essentials.',
   keywords:
     'kids clothing, kids frocks, baby rompers, night suits, boys casual sets, childrens fashion, toddler clothing india',
+  icons: {
+    icon: '/logo.png',
+    apple: '/logo.png',
+  },
 };
 
 export default function RootLayout({
