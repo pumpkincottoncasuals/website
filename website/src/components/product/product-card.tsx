@@ -75,12 +75,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 Out of Stock
               </span>
             )}
-            {product.isOrganic && (
-              <span className="rounded-xs bg-[#208833] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                🌱 100% Organic
-              </span>
-            )}
-            {product.isNewArrival && !product.isOrganic && (
+            {product.isNewArrival && (
               <span className="rounded-xs bg-[#FF7043] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 New
               </span>

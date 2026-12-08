@@ -148,7 +148,7 @@ export function mapDbProductToProduct(
     stockQuantity: Number(row.stock_quantity),
     status: row.status,
     variants,
-    isOrganic: true,
+    isOrganic: false,
     season: mapSeason(row.categories),
   };
 }
