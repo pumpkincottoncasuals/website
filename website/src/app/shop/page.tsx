@@ -178,6 +178,237 @@ function CatalogueContent() {
     maxPrice < maxPriceBound ||
     minDiscount > 0;
 
+  const renderFilterControls = (scope: 'desktop' | 'mobile') => (
+    <>
+      {/* Category Filter */}
+      <div className="pt-0">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+          Category
+        </h3>
+        <div className="space-y-1.5">
+          {[
+            { id: 'all', label: 'All Catalogue' },
+            { id: 'boys', label: 'Boys' },
+            { id: 'girls', label: 'Girls' },
+            { id: 'unisex', label: 'Unisex' },
+          ].map((cat) => (
+            <label
+              key={cat.id}
+              className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
+            >
+              <input
+                type="radio"
+                name={`category-${scope}`}
+                checked={selectedCategory === cat.id}
+                onChange={() => setSelectedCategory(cat.id)}
+                className="accent-[#6FC341]"
+              />
+              <span>{cat.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Season Filter */}
+      <div className="pt-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+          Season
+        </h3>
+        <div className="space-y-1.5">
+          {[
+            { id: 'all', label: 'All Seasons' },
+            { id: 'summer', label: 'Summer Wear' },
+            { id: 'winter', label: 'Winter Wear' },
+          ].map((season) => (
+            <label
+              key={season.id}
+              className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
+            >
+              <input
+                type="radio"
+                name={`season-${scope}`}
+                checked={selectedSeason === season.id}
+                onChange={() => setSelectedSeason(season.id)}
+                className="accent-[#6FC341]"
+              />
+              <span>{season.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Availability & Fabric Filter */}
+      <div className="pt-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+          Fabric &amp; Availability
+        </h3>
+        <div className="space-y-2">
+          <label className="flex items-center gap-2 cursor-pointer text-[#575757]">
+            <input
+              type="checkbox"
+              checked={inStockOnly}
+              onChange={(e) => setInStockOnly(e.target.checked)}
+              className="accent-[#6FC341] rounded-xs"
+            />
+            <span>In-Stock Only</span>
+          </label>
+        </div>
+
+        {/* Fabric Type */}
+        <div className="mt-3 pt-2 border-t border-[#F5F5F5] space-y-1.5">
+          <span className="text-[11px] font-semibold text-[#757575] block mb-1">
+            Fabric:
+          </span>
+          {ALL_FABRICS.map((fabric) => {
+            const isChecked = selectedFabrics.includes(fabric);
+            return (
+              <label key={fabric} className="flex items-center gap-2 cursor-pointer text-[11px] text-[#575757]">
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => {
+                    setSelectedFabrics((prev) =>
+                      isChecked ? prev.filter((f) => f !== fabric) : [...prev, fabric]
+                    );
+                  }}
+                  className="accent-[#6FC341] rounded-xs"
+                />
+                <span>{fabric}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Size Filter */}
+      <div className="pt-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636]">
+            Size
+          </h3>
+          {selectedSizes.length > 0 && (
+            <button
+              onClick={() => setSelectedSizes([])}
+              className="text-[11px] text-[#FC3B3B] hover:underline"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {availableSizes.map((size) => {
+            const isChecked = selectedSizes.includes(size);
+            return (
+              <button
+                key={size}
+                onClick={() => {
+                  setSelectedSizes((prev) =>
+                    isChecked ? prev.filter((s) => s !== size) : [...prev, size]
+                  );
+                }}
+                className={`rounded-xs border py-1.5 text-center text-xs font-medium transition-all ${
+                  isChecked
+                    ? 'border-[#363636] bg-[#363636] text-white'
+                    : 'border-[#DADADA] bg-white text-[#575757] hover:border-[#6FC341]'
+                }`}
+              >
+                {size}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Price Slider */}
+      <div className="pt-4">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636]">
+            Max Price
+          </h3>
+          <span className="font-bold text-[#212121]">₹{maxPrice}</span>
+        </div>
+        <input
+          type="range"
+          min={minPriceBound}
+          max={maxPriceBound}
+          step={50}
+          value={Math.min(maxPrice, maxPriceBound)}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full accent-[#6FC341]"
+        />
+        <div className="flex justify-between text-[11px] text-[#9E9E9E] mt-1">
+          <span>₹{minPriceBound}</span>
+          <span>₹{maxPriceBound}+</span>
+        </div>
+      </div>
+
+      {/* Discount Filter */}
+      <div className="pt-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+          Offers &amp; Discount
+        </h3>
+        <div className="space-y-1.5">
+          {[
+            { value: 0, label: 'All Discounts' },
+            { value: 10, label: '10% & Above' },
+            { value: 20, label: '20% & Above' },
+            { value: 30, label: '30% & Above' },
+            { value: 40, label: '40% & Above' },
+          ].map((disc) => (
+            <label
+              key={disc.value}
+              className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
+            >
+              <input
+                type="radio"
+                name={`discount-${scope}`}
+                checked={minDiscount === disc.value}
+                onChange={() => setMinDiscount(disc.value)}
+                className="accent-[#DD5808]"
+              />
+              <span>{disc.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Colors */}
+      {availableColors.length > 0 && (
+        <div className="pt-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+            Color
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {availableColors.map((col) => {
+              const isSelected = selectedColors.includes(col.name);
+              return (
+                <button
+                  key={col.name}
+                  onClick={() => {
+                    setSelectedColors((prev) =>
+                      isSelected ? prev.filter((c) => c !== col.name) : [...prev, col.name]
+                    );
+                  }}
+                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-all ${
+                    isSelected
+                      ? 'border-[#363636] bg-[#363636] text-white'
+                      : 'border-[#DADADA] bg-white text-[#575757] hover:border-[#6FC341]'
+                  }`}
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full border border-black/10"
+                    style={{ backgroundColor: col.hex }}
+                  />
+                  <span>{col.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="w-full bg-white pb-16">
       {/* 1. BOUTIQUE / CATALOGUE HEADER (Per Section 9.2 in design.md) */}
@@ -298,232 +529,7 @@ function CatalogueContent() {
         <div className="flex gap-8">
           {/* DESKTOP FILTER SIDEBAR (Section 9.2 in design.md) */}
           <aside className="hidden lg:block w-64 shrink-0 space-y-6 divide-y divide-[#F5F5F5] text-xs">
-            {/* Category Filter */}
-            <div className="pt-0">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Category
-              </h3>
-              <div className="space-y-1.5">
-                {[
-                  { id: 'all', label: 'All Catalogue' },
-                  { id: 'boys', label: 'Boys' },
-                  { id: 'girls', label: 'Girls' },
-                  { id: 'unisex', label: 'Unisex' },
-                ].map((cat) => (
-                  <label
-                    key={cat.id}
-                    className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
-                  >
-                    <input
-                      type="radio"
-                      name="category"
-                      checked={selectedCategory === cat.id}
-                      onChange={() => setSelectedCategory(cat.id)}
-                      className="accent-[#6FC341]"
-                    />
-                    <span>{cat.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Season Filter */}
-            <div className="pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Season
-              </h3>
-              <div className="space-y-1.5">
-                {[
-                  { id: 'all', label: 'All Seasons' },
-                  { id: 'summer', label: 'Summer Wear' },
-                  { id: 'winter', label: 'Winter Wear' },
-                ].map((season) => (
-                  <label
-                    key={season.id}
-                    className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
-                  >
-                    <input
-                      type="radio"
-                      name="season"
-                      checked={selectedSeason === season.id}
-                      onChange={() => setSelectedSeason(season.id)}
-                      className="accent-[#6FC341]"
-                    />
-                    <span>{season.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Availability & Fabric Filter */}
-            <div className="pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Fabric &amp; Availability
-              </h3>
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer text-[#575757]">
-                  <input
-                    type="checkbox"
-                    checked={inStockOnly}
-                    onChange={(e) => setInStockOnly(e.target.checked)}
-                    className="accent-[#6FC341] rounded-xs"
-                  />
-                  <span>In-Stock Only</span>
-                </label>
-              </div>
-
-              {/* Fabric Type */}
-              <div className="mt-3 pt-2 border-t border-[#F5F5F5] space-y-1.5">
-                <span className="text-[11px] font-semibold text-[#757575] block mb-1">
-                  Fabric:
-                </span>
-                {ALL_FABRICS.map((fabric) => {
-                  const isChecked = selectedFabrics.includes(fabric);
-                  return (
-                    <label key={fabric} className="flex items-center gap-2 cursor-pointer text-[11px] text-[#575757]">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {
-                          setSelectedFabrics((prev) =>
-                            isChecked ? prev.filter((f) => f !== fabric) : [...prev, fabric]
-                          );
-                        }}
-                        className="accent-[#6FC341] rounded-xs"
-                      />
-                      <span>{fabric}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Size Filter */}
-            <div className="pt-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636]">
-                  Size
-                </h3>
-                {selectedSizes.length > 0 && (
-                  <button
-                    onClick={() => setSelectedSizes([])}
-                    className="text-[11px] text-[#FC3B3B] hover:underline"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-3 gap-1.5">
-                {availableSizes.map((size) => {
-                  const isChecked = selectedSizes.includes(size);
-                  return (
-                    <button
-                      key={size}
-                      onClick={() => {
-                        setSelectedSizes((prev) =>
-                          isChecked ? prev.filter((s) => s !== size) : [...prev, size]
-                        );
-                      }}
-                      className={`rounded-xs border py-1.5 text-center text-xs font-medium transition-all ${
-                        isChecked
-                          ? 'border-[#363636] bg-[#363636] text-white'
-                          : 'border-[#DADADA] bg-white text-[#575757] hover:border-[#6FC341]'
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Price Slider */}
-            <div className="pt-4">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636]">
-                  Max Price
-                </h3>
-                <span className="font-bold text-[#212121]">₹{maxPrice}</span>
-              </div>
-              <input
-                type="range"
-                min={minPriceBound}
-                max={maxPriceBound}
-                step={50}
-                value={Math.min(maxPrice, maxPriceBound)}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[#6FC341]"
-              />
-              <div className="flex justify-between text-[11px] text-[#9E9E9E] mt-1">
-                <span>₹{minPriceBound}</span>
-                <span>₹{maxPriceBound}+</span>
-              </div>
-            </div>
-
-            {/* Discount Filter */}
-            <div className="pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Offers &amp; Discount
-              </h3>
-              <div className="space-y-1.5">
-                {[
-                  { value: 0, label: 'All Discounts' },
-                  { value: 10, label: '10% & Above' },
-                  { value: 20, label: '20% & Above' },
-                  { value: 30, label: '30% & Above' },
-                  { value: 40, label: '40% & Above' },
-                ].map((disc) => (
-                  <label
-                    key={disc.value}
-                    className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
-                  >
-                    <input
-                      type="radio"
-                      name="discount"
-                      checked={minDiscount === disc.value}
-                      onChange={() => setMinDiscount(disc.value)}
-                      className="accent-[#DD5808]"
-                    />
-                    <span>{disc.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Colors */}
-            {availableColors.length > 0 && (
-              <div className="pt-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                  Color
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {availableColors.map((col) => {
-                    const isSelected = selectedColors.includes(col.name);
-                    return (
-                      <button
-                        key={col.name}
-                        onClick={() => {
-                          setSelectedColors((prev) =>
-                            isSelected ? prev.filter((c) => c !== col.name) : [...prev, col.name]
-                          );
-                        }}
-                        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-all ${
-                          isSelected
-                            ? 'border-[#363636] bg-[#363636] text-white'
-                            : 'border-[#DADADA] bg-white text-[#575757] hover:border-[#6FC341]'
-                        }`}
-                      >
-                        <span
-                          className="h-2.5 w-2.5 rounded-full border border-black/10"
-                          style={{ backgroundColor: col.hex }}
-                        />
-                        <span>{col.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            {renderFilterControls('desktop')}
           </aside>
 
           {/* PRODUCT GRID CONTAINER */}
@@ -571,62 +577,8 @@ function CatalogueContent() {
             </div>
 
             {/* Mobile filter controls */}
-            <div className="space-y-5 text-xs">
-              <div>
-                <h4 className="font-bold text-[#363636] uppercase mb-2">Category</h4>
-                <div className="space-y-1.5">
-                  {[
-                    { id: 'all', label: 'All Catalogue' },
-                    { id: 'boys', label: 'Boys' },
-                    { id: 'girls', label: 'Girls' },
-                    { id: 'unisex', label: 'Unisex' },
-                  ].map((c) => (
-                    <label key={c.id} className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        checked={selectedCategory === c.id}
-                        onChange={() => setSelectedCategory(c.id)}
-                        className="accent-[#6FC341]"
-                      />
-                      <span>{c.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-[#363636] uppercase mb-2">Season</h4>
-                <div className="space-y-1.5">
-                  {[
-                    { id: 'all', label: 'All Seasons' },
-                    { id: 'summer', label: 'Summer Wear' },
-                    { id: 'winter', label: 'Winter Wear' },
-                  ].map((s) => (
-                    <label key={s.id} className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        checked={selectedSeason === s.id}
-                        onChange={() => setSelectedSeason(s.id)}
-                        className="accent-[#6FC341]"
-                      />
-                      <span>{s.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-[#363636] uppercase mb-2">Availability</h4>
-                <label className="flex items-center gap-2 text-[#575757]">
-                  <input
-                    type="checkbox"
-                    checked={inStockOnly}
-                    onChange={(e) => setInStockOnly(e.target.checked)}
-                    className="accent-[#6FC341]"
-                  />
-                  <span>In-Stock Only</span>
-                </label>
-              </div>
+            <div className="space-y-5 divide-y divide-[#F5F5F5] text-xs">
+              {renderFilterControls('mobile')}
 
               <div className="pt-4 border-t border-[#F5F5F5] flex gap-2">
                 <button
