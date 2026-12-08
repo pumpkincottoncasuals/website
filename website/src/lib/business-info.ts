@@ -1,0 +1,15 @@
+export const BUSINESS_INFO = {
+  brandName: 'PUMPKIN',
+  businessName: 'Shri Bhagwati Textiles',
+  address: '43, Cotton Street, Kolkata 700 007',
+  mobileNumbers: ['629 300 9950', '990 300 9950'] as const,
+  mobileDisplay: '629 300 9950 / 990 300 9950',
+  primaryPhoneHref: 'tel:+916293009950',
+  secondaryPhoneHref: 'tel:+919903009950',
+  whatsappNumber: '629 300 9950',
+  whatsappHref: 'https://wa.me/916293009950',
+  customerCare: '629 300 9950',
+  email: 'pumpkincottoncasuals@gmail.com',
+  emailHref: 'mailto:pumpkincottoncasuals@gmail.com',
+  workingHours: 'Monday - Saturday / 11AM - 6PM',
+} as const;

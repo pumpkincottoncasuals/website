@@ -13,7 +13,7 @@ export const AVAILABLE_COUPONS: Coupon[] = [
     discountType: 'percentage',
     discountValue: 10,
     minOrderValue: 799,
-    description: 'Extra 10% OFF on all pure cotton collections',
+    description: 'Extra 10% OFF on all collections',
   },
   {
     code: 'FLAT100',

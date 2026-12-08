@@ -6,17 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
 import { useStoreProducts } from '@/lib/use-products';
+import { BUSINESS_INFO } from '@/lib/business-info';
 import {
-  MapPin,
   Search,
   ShoppingBag,
   Heart,
   User,
   ChevronDown,
-  Sparkles,
-  PhoneCall,
   RotateCcw,
-  ShieldCheck,
   Menu,
   X,
 } from 'lucide-react';
@@ -30,7 +27,6 @@ export function Header() {
     location,
     setIsLocationModalOpen,
     setIsCartDrawerOpen,
-    setIsSizeGuideOpen,
   } = useStore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -70,57 +66,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-xs">
-      {/* 1. TOP ANNOUNCEMENT / UTILITY BAR */}
-      <div className="border-b border-[#F5F5F5] bg-[#F8F8F8] text-[12px] text-[#575757]">
-        <div className="mx-auto flex h-8 max-w-[1280px] items-center justify-between px-4 sm:px-6">
-          {/* Left: Location Selector */}
-          <div className="flex items-center">
-            <button
-              onClick={() => setIsLocationModalOpen(true)}
-              className="group flex items-center gap-1 border-r border-[#D4D4D4] px-1.5 py-1 text-[12px] font-normal leading-[12px] text-[#575757] hover:text-[#363636]"
-              title="Change Delivery Location"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[#FF7043] group-hover:scale-110 transition-transform" />
-              <span>
-                Deliver to: <strong className="text-[#363636] font-medium">{location.city} ({location.pincode})</strong>
-              </span>
-              <ChevronDown className="h-3 w-3 text-[#9E9E9E]" />
-            </button>
-            <div className="hidden md:flex items-center gap-2 pl-3 text-[#616161]">
-              <span className="flex items-center gap-1 text-[#208833]">
-                <ShieldCheck className="h-3.5 w-3.5" /> 100% GOTS Pure Cotton
-              </span>
-            </div>
-          </div>
-
-          {/* Right: Quick Links */}
-          <div className="flex items-center gap-4 text-[12px]">
-            <button
-              onClick={() => setIsSizeGuideOpen(true)}
-              className="hidden sm:inline-block text-[#575757] hover:text-[#146AFF]"
-            >
-              📏 Sizing Chart
-            </button>
-            <Link
-              href="/boutique/new-arrivals-up-to-14y"
-              className="flex items-center gap-1 text-[#DD5808] font-medium hover:underline"
-            >
-              <Sparkles className="h-3 w-3" /> Boutique Edition
-            </Link>
-            <Link href="/about" className="hidden lg:inline text-[#575757] hover:text-[#363636]">
-              Our Story
-            </Link>
-            <span className="hidden sm:inline border-r border-[#D4D4D4] h-3"></span>
-            <div className="flex items-center gap-1 text-[#575757]">
-              <PhoneCall className="h-3 w-3 text-[#6FC341]" />
-              <span className="hidden sm:inline">Support:</span>
-              <span className="font-medium text-[#363636]">1800-PUMPKIN</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. MAIN BRAND HEADER */}
+      {/* 1. MAIN BRAND HEADER */}
       <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
         {/* Mobile menu toggle */}
         <button
@@ -138,10 +84,10 @@ export function Header() {
           </div>
           <div className="flex flex-col">
             <span className="font-heading text-lg sm:text-xl font-bold tracking-tight text-[#363636] leading-none">
-              Pumkin <span className="text-[#FF7043]">Cotton</span> Casuals
+              <span className="text-[#FF7043]">{BUSINESS_INFO.brandName}</span>
             </span>
             <span className="text-[10px] uppercase tracking-wider text-[#757575] font-medium mt-0.5">
-              100% Pure Combed Cotton for Little Ones
+              {BUSINESS_INFO.businessName} • Kids Casuals
             </span>
           </div>
         </Link>
@@ -157,7 +103,7 @@ export function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
-              placeholder="Search for pure cotton frocks, rompers, polo tees, shorts..."
+              placeholder="Search for frocks, rompers, night suits, jackets..."
               className="inline-block w-full rounded-sm bg-white text-[13px] font-normal leading-[30px] text-[#363636] placeholder-[#959595] px-3.5 py-1 outline-none"
             />
             {searchQuery && (
@@ -358,50 +304,53 @@ export function Header() {
               All Catalogue
             </Link>
             <Link
-              href="/shop?category=girls"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              Girls (0-14Y)
-            </Link>
-            <Link
               href="/shop?category=boys"
               className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
             >
-              Boys (0-14Y)
+              Boys
             </Link>
             <Link
-              href="/shop?category=baby"
+              href="/shop?category=girls"
               className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
             >
-              Infants & Baby (0-2Y)
+              Girls
             </Link>
             <Link
-              href="/shop?organic=true"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#208833] font-semibold hover:text-[#186a27] border-b-2 border-transparent hover:border-[#208833] transition-colors"
-            >
-              🌱 100% Organic Cotton
-            </Link>
-            <Link
-              href="/boutique/new-arrivals-up-to-14y"
+              href="/shop?category=unisex"
               className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
             >
-              Boutique Casuals
+              Unisex
             </Link>
             <Link
-              href="/shop?discount=40"
+              href="/shop?q=summer"
+              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
+            >
+              Summer Wear
+            </Link>
+            <Link
+              href="/shop?q=winter"
+              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
+            >
+              Winter Wear
+            </Link>
+            <Link
+              href="/shop?discount=10"
               className="flex items-center gap-1 whitespace-nowrap px-3.5 py-2.5 text-[#FC3B3B] font-bold hover:text-[#d32f2f] border-b-2 border-transparent hover:border-[#FC3B3B] transition-colors"
             >
-              <span>Offers & Deals</span>
+              <span>Offers &amp; Deals</span>
               <span className="rounded-xs bg-[#FC3B3B] px-1 py-0.2 text-[9px] uppercase tracking-wider text-white">
-                Up to 50%
+                Save Now
               </span>
             </Link>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 text-xs text-[#757575]">
+          <Link
+            href="/returns-policy"
+            className="hidden lg:flex items-center gap-2 text-xs text-[#757575] hover:text-[#363636]"
+          >
             <RotateCcw className="h-3.5 w-3.5 text-[#FF7043]" />
             <span>7-Day Easy Returns</span>
-          </div>
+          </Link>
         </div>
       </nav>
 
@@ -416,42 +365,56 @@ export function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
               >
-                All Cotton Casuals
-              </Link>
-              <Link
-                href="/shop?category=girls"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                Girls Fashion (0-14Y)
+                All Catalogue
               </Link>
               <Link
                 href="/shop?category=boys"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
               >
-                Boys Casuals (0-14Y)
+                Boys
               </Link>
               <Link
-                href="/shop?category=baby"
+                href="/shop?category=girls"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
               >
-                Infant & Baby Essentials (0-2Y)
+                Girls
               </Link>
               <Link
-                href="/shop?organic=true"
+                href="/shop?category=unisex"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#208833] hover:bg-[#F8F8F8]"
+                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
               >
-                🌱 100% Pure Organic Cotton
+                Unisex
               </Link>
               <Link
-                href="/boutique/new-arrivals-up-to-14y"
+                href="/shop?q=summer"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#DD5808] hover:bg-[#F8F8F8]"
+                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
               >
-                Boutique New Arrivals (Up to 14Y)
+                Summer Wear
+              </Link>
+              <Link
+                href="/shop?q=winter"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
+              >
+                Winter Wear
+              </Link>
+              <Link
+                href="/shop?discount=10"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-xs p-2 text-sm font-medium text-[#FC3B3B] hover:bg-[#F8F8F8]"
+              >
+                Offers &amp; Deals
+              </Link>
+              <Link
+                href="/returns-policy"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-xs p-2 text-sm font-medium text-[#575757] hover:bg-[#F8F8F8]"
+              >
+                7-Day Easy Returns
               </Link>
               <Link
                 href="/wishlist"
@@ -465,7 +428,7 @@ export function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xs p-2 text-sm font-medium text-[#575757] hover:bg-[#F8F8F8]"
               >
-                About Pumkin Cotton
+                About {BUSINESS_INFO.brandName}
               </Link>
             </div>
           </div>

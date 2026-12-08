@@ -31,7 +31,7 @@ export function SizeGuideModal() {
         <div className="flex items-center justify-between border-b border-[#F5F5F5] pb-3 mb-4">
           <div className="flex items-center gap-2">
             <Ruler className="h-5 w-5 text-[#6FC341]" />
-            <h3 className="text-base font-semibold text-[#212121]">Pumkin Cotton Casuals — Size Guide</h3>
+            <h3 className="text-base font-semibold text-[#212121]">PUMPKIN — Size Guide</h3>
           </div>
           <button
             onClick={() => setIsSizeGuideOpen(false)}
@@ -43,7 +43,7 @@ export function SizeGuideModal() {
 
         <div className="flex items-center justify-between mb-4">
           <p className="text-xs text-[#575757]">
-            All measurements correspond to child body measurements. Pumkin garments are cut with relaxed ease for play comfort.
+            All measurements correspond to child body measurements. PUMPKIN garments are cut with relaxed ease for play comfort.
           </p>
           <div className="flex rounded-xs border border-[#E0E0E0] p-0.5 text-xs">
             <button
@@ -100,7 +100,7 @@ export function SizeGuideModal() {
 
         <div className="rounded-xs bg-[#F8F8F8] p-3 text-xs text-[#575757]">
           <span className="font-semibold text-[#363636] block mb-1">💡 Quick Sizing Tip for Parents:</span>
-          If your child is in between sizes or on the taller side, we recommend sizing up. Pure combed cotton garments allow healthy airflow and easy growth adjustments.
+          If your child is in between sizes or on the taller side, we recommend sizing up. Our garments allow comfortable movement and easy growth adjustments.
         </div>
       </div>
     </div>

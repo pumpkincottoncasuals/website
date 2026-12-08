@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Search, Package, Truck, CheckCircle2, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { BUSINESS_INFO } from '@/lib/business-info';
 
 export default function TrackOrderPage() {
   const [orderQuery, setOrderQuery] = useState('PUM-849201');
@@ -24,7 +25,7 @@ export default function TrackOrderPage() {
             Live Shipment Status
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#212121] mt-2">
-            Track Your Pumkin Cotton Order
+            Track Your {BUSINESS_INFO.brandName} Order
           </h1>
           <p className="text-xs text-[#757575] mt-1">
             Enter your Order ID (starts with PUM-) or 10-digit mobile number used at checkout.
@@ -154,8 +155,8 @@ export default function TrackOrderPage() {
             <div className="mt-8 border-t border-[#F5F5F5] pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-[#575757] gap-3">
               <span>Have questions about this package?</span>
               <div className="flex items-center gap-3">
-                <Link href="/contact" className="text-[#146AFF] font-medium hover:underline">
-                  Contact Support
+                <Link href="/about#contact" className="text-[#146AFF] font-medium hover:underline">
+                  Contact Support ({BUSINESS_INFO.customerCare})
                 </Link>
                 <span>•</span>
                 <Link href="/returns-policy" className="text-[#146AFF] font-medium hover:underline">

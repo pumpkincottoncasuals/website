@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState, useMemo } from 'react';
+import React, { Suspense, useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useStoreProducts } from '@/lib/use-products';
@@ -19,51 +19,69 @@ function CatalogueContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const initialQuery = searchParams.get('q') || '';
-  const initialOrganic = searchParams.get('organic') === 'true';
+  const initialSeason = searchParams.get('season') || (initialQuery.toLowerCase() === 'summer' || initialQuery.toLowerCase() === 'winter' ? initialQuery.toLowerCase() : 'all');
   const initialDiscount = Number(searchParams.get('discount')) || 0;
+
+  // Dynamic bounds from catalog
+  const { availableSizes, availableColors, minPriceBound, maxPriceBound } = useMemo(() => {
+    const sizeSet = new Set<string>();
+    const colorMap = new Map<string, string>();
+    let minP = Infinity;
+    let maxP = 0;
+
+    for (const p of products) {
+      for (const s of p.sizes) sizeSet.add(s);
+      for (const c of p.colors) {
+        if (!colorMap.has(c.name)) colorMap.set(c.name, c.hex);
+      }
+      if (p.price < minP) minP = p.price;
+      if (p.price > maxP) maxP = p.price;
+    }
+
+    const sizes = sizeSet.size > 0 ? Array.from(sizeSet) : ['NB', 'S', 'M', 'L', 'XL', 'XXL', '20', '22', '24'];
+    const colors = Array.from(colorMap.entries()).map(([name, hex]) => ({ name, hex }));
+    const minBound = Number.isFinite(minP) ? Math.max(0, Math.floor(minP / 50) * 50) : 100;
+    const maxBound = maxP > 0 ? Math.ceil(maxP / 50) * 50 : 2000;
+
+    return { availableSizes: sizes, availableColors: colors, minPriceBound: minBound, maxPriceBound: maxBound };
+  }, [products]);
 
   // Filter States
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedSeason, setSelectedSeason] = useState<string>(initialSeason);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedFabrics, setSelectedFabrics] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState<number>(1600);
+  const [maxPrice, setMaxPrice] = useState<number>(2000);
   const [minDiscount, setMinDiscount] = useState<number>(initialDiscount);
   const [inStockOnly, setInStockOnly] = useState<boolean>(true);
-  const [onlyOrganic, setOnlyOrganic] = useState<boolean>(initialOrganic);
   const [sortBy, setSortBy] = useState<string>('popular');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
   const [gridColumns, setGridColumns] = useState<3 | 4>(4);
 
-  // Available filter choices
-  const ALL_SIZES = ['0-3M', '3-6M', '6-12M', '1-2Y', '2-3Y', '3-4Y', '4-5Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y'];
-  const ALL_FABRICS = [
-    '100% Breathable Combed Cotton',
-    '100% GOTS Certified Organic Cotton',
-    '100% Cotton Cambric',
-    '100% Cotton Pique',
-    '100% Muslin Cotton',
-  ];
-  const ALL_COLORS = [
-    { name: 'Coral', hex: '#FF7043' },
-    { name: 'Yellow', hex: '#FDD835' },
-    { name: 'Navy & Blue', hex: '#1E3A8A' },
-    { name: 'Forest Green', hex: '#2E7D32' },
-    { name: 'Cotton White', hex: '#FFFFFF' },
-    { name: 'Teal & Pastel', hex: '#80CBC4' },
-  ];
+  useEffect(() => {
+    setSelectedCategory(initialCategory);
+    setSelectedSeason(initialSeason);
+    setMinDiscount(initialDiscount);
+  }, [initialCategory, initialSeason, initialDiscount]);
+
+  useEffect(() => {
+    setMaxPrice(maxPriceBound);
+  }, [maxPriceBound]);
+
+  const ALL_FABRICS = ['Sinker', 'Interlock', 'Pollyfil'];
 
   // Filter logic
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
-      // Search query
-      if (initialQuery) {
-        const q = initialQuery.toLowerCase();
+      // Search query (skip if query is purely the active season shortcut)
+      const qLower = initialQuery.toLowerCase();
+      if (initialQuery && qLower !== 'summer' && qLower !== 'winter') {
         const matchesQuery =
-          product.name.toLowerCase().includes(q) ||
-          product.brand.toLowerCase().includes(q) ||
-          product.subcategory.toLowerCase().includes(q) ||
-          product.category.toLowerCase().includes(q);
+          product.name.toLowerCase().includes(qLower) ||
+          product.brand.toLowerCase().includes(qLower) ||
+          product.subcategory.toLowerCase().includes(qLower) ||
+          product.category.toLowerCase().includes(qLower);
         if (!matchesQuery) return false;
       }
 
@@ -72,9 +90,12 @@ function CatalogueContent() {
         return false;
       }
 
-      // Organic only
-      if (onlyOrganic && !product.isOrganic) {
-        return false;
+      // Season
+      if (selectedSeason !== 'all') {
+        const productSeason = (product.season || product.subcategory || '').toLowerCase();
+        if (!productSeason.includes(selectedSeason.toLowerCase())) {
+          return false;
+        }
       }
 
       // Stock
@@ -108,9 +129,8 @@ function CatalogueContent() {
 
       // Fabrics
       if (selectedFabrics.length > 0) {
-        const hasMatchingFabric = selectedFabrics.some((f) =>
-          product.fabric.toLowerCase().includes(f.toLowerCase().replace('100%', '').trim())
-        );
+        const haystack = `${product.name} ${product.description} ${product.fabric}`.toLowerCase();
+        const hasMatchingFabric = selectedFabrics.some((f) => haystack.includes(f.toLowerCase()));
         if (!hasMatchingFabric) return false;
       }
 
@@ -127,7 +147,7 @@ function CatalogueContent() {
     products,
     initialQuery,
     selectedCategory,
-    onlyOrganic,
+    selectedSeason,
     inStockOnly,
     maxPrice,
     minDiscount,
@@ -139,24 +159,24 @@ function CatalogueContent() {
 
   const resetFilters = () => {
     setSelectedCategory('all');
+    setSelectedSeason('all');
     setSelectedSizes([]);
     setSelectedColors([]);
     setSelectedFabrics([]);
-    setMaxPrice(1600);
+    setMaxPrice(maxPriceBound);
     setMinDiscount(0);
     setInStockOnly(false);
-    setOnlyOrganic(false);
     setSortBy('popular');
   };
 
   const hasActiveFilters =
     selectedCategory !== 'all' ||
+    selectedSeason !== 'all' ||
     selectedSizes.length > 0 ||
     selectedColors.length > 0 ||
     selectedFabrics.length > 0 ||
-    maxPrice < 1600 ||
-    minDiscount > 0 ||
-    onlyOrganic;
+    maxPrice < maxPriceBound ||
+    minDiscount > 0;
 
   return (
     <div className="w-full bg-white pb-16">
@@ -173,7 +193,7 @@ function CatalogueContent() {
               {initialQuery
                 ? `Search: "${initialQuery}"`
                 : selectedCategory === 'all'
-                ? 'All Pure Cotton Casuals'
+                ? 'All Kids Casuals'
                 : `${selectedCategory} Collection`}
             </span>
           </div>
@@ -183,19 +203,25 @@ function CatalogueContent() {
               <div className="flex items-center gap-2">
                 <h1 className="text-[20px] sm:text-[24px] font-bold text-[#212121] leading-[30px]">
                   {selectedCategory === 'girls'
-                    ? "Girls Cotton Frocks & Sets (0-14Y)"
+                    ? 'Girls Wear'
                     : selectedCategory === 'boys'
-                    ? "Boys Cotton Casuals & Polo Sets (0-14Y)"
-                    : selectedCategory === 'baby'
-                    ? "Infant Pure Mulmul Rompers & Bodysuits"
-                    : "Pumkin Cotton Casuals Catalogue"}
+                    ? 'Boys Wear'
+                    : selectedCategory === 'unisex'
+                    ? 'Unisex Kids Wear'
+                    : selectedSeason === 'summer'
+                    ? 'Summer Wear'
+                    : selectedSeason === 'winter'
+                    ? 'Winter Wear'
+                    : minDiscount > 0
+                    ? 'Offers & Deals'
+                    : 'PUMPKIN Catalogue'}
                 </h1>
                 <span className="rounded-xs bg-[#6FC341] px-2 py-0.5 text-[11px] font-bold text-white">
-                  100% Pure Cotton
+                  Kids Casuals
                 </span>
               </div>
               <p className="text-[13px] text-[#575757] mt-1">
-                Showing <strong className="text-[#363636]">{filteredProducts.length}</strong> styles • GOTS certified organic & combed cotton
+                Showing <strong className="text-[#363636]">{filteredProducts.length}</strong> styles • Sinker, Interlock &amp; Pollyfil Kids Casuals
               </p>
             </div>
 
@@ -279,11 +305,10 @@ function CatalogueContent() {
               </h3>
               <div className="space-y-1.5">
                 {[
-                  { id: 'all', label: 'All Outfits' },
-                  { id: 'girls', label: 'Girls Fashion (0-14Y)' },
-                  { id: 'boys', label: 'Boys Casuals (0-14Y)' },
-                  { id: 'baby', label: 'Infants & Toddlers' },
-                  { id: 'unisex', label: 'Unisex Essentials' },
+                  { id: 'all', label: 'All Catalogue' },
+                  { id: 'boys', label: 'Boys' },
+                  { id: 'girls', label: 'Girls' },
+                  { id: 'unisex', label: 'Unisex' },
                 ].map((cat) => (
                   <label
                     key={cat.id}
@@ -302,21 +327,40 @@ function CatalogueContent() {
               </div>
             </div>
 
-            {/* Special Badges Filter */}
+            {/* Season Filter */}
             <div className="pt-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Fabric & Purity
+                Season
+              </h3>
+              <div className="space-y-1.5">
+                {[
+                  { id: 'all', label: 'All Seasons' },
+                  { id: 'summer', label: 'Summer Wear' },
+                  { id: 'winter', label: 'Winter Wear' },
+                ].map((season) => (
+                  <label
+                    key={season.id}
+                    className="flex items-center gap-2 cursor-pointer text-[#575757] hover:text-[#363636]"
+                  >
+                    <input
+                      type="radio"
+                      name="season"
+                      checked={selectedSeason === season.id}
+                      onChange={() => setSelectedSeason(season.id)}
+                      className="accent-[#6FC341]"
+                    />
+                    <span>{season.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Availability & Fabric Filter */}
+            <div className="pt-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+                Fabric &amp; Availability
               </h3>
               <div className="space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer text-[#208833] font-medium">
-                  <input
-                    type="checkbox"
-                    checked={onlyOrganic}
-                    onChange={(e) => setOnlyOrganic(e.target.checked)}
-                    className="accent-[#208833] rounded-xs"
-                  />
-                  <span>🌱 100% GOTS Organic Cotton Only</span>
-                </label>
                 <label className="flex items-center gap-2 cursor-pointer text-[#575757]">
                   <input
                     type="checkbox"
@@ -331,7 +375,7 @@ function CatalogueContent() {
               {/* Fabric Type */}
               <div className="mt-3 pt-2 border-t border-[#F5F5F5] space-y-1.5">
                 <span className="text-[11px] font-semibold text-[#757575] block mb-1">
-                  Weave & Texture:
+                  Fabric:
                 </span>
                 {ALL_FABRICS.map((fabric) => {
                   const isChecked = selectedFabrics.includes(fabric);
@@ -354,11 +398,11 @@ function CatalogueContent() {
               </div>
             </div>
 
-            {/* Size / Age Filter */}
+            {/* Size Filter */}
             <div className="pt-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636]">
-                  Age & Size
+                  Size
                 </h3>
                 {selectedSizes.length > 0 && (
                   <button
@@ -370,7 +414,7 @@ function CatalogueContent() {
                 )}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
-                {ALL_SIZES.map((size) => {
+                {availableSizes.map((size) => {
                   const isChecked = selectedSizes.includes(size);
                   return (
                     <button
@@ -403,30 +447,31 @@ function CatalogueContent() {
               </div>
               <input
                 type="range"
-                min={399}
-                max={1600}
+                min={minPriceBound}
+                max={maxPriceBound}
                 step={50}
-                value={maxPrice}
+                value={Math.min(maxPrice, maxPriceBound)}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="w-full accent-[#6FC341]"
               />
               <div className="flex justify-between text-[11px] text-[#9E9E9E] mt-1">
-                <span>₹399</span>
-                <span>₹1,600+</span>
+                <span>₹{minPriceBound}</span>
+                <span>₹{maxPriceBound}+</span>
               </div>
             </div>
 
             {/* Discount Filter */}
             <div className="pt-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Discount
+                Offers &amp; Discount
               </h3>
               <div className="space-y-1.5">
                 {[
                   { value: 0, label: 'All Discounts' },
+                  { value: 10, label: '10% & Above' },
+                  { value: 20, label: '20% & Above' },
                   { value: 30, label: '30% & Above' },
                   { value: 40, label: '40% & Above' },
-                  { value: 50, label: '50% & Above' },
                 ].map((disc) => (
                   <label
                     key={disc.value}
@@ -446,37 +491,39 @@ function CatalogueContent() {
             </div>
 
             {/* Colors */}
-            <div className="pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
-                Color
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {ALL_COLORS.map((col) => {
-                  const isSelected = selectedColors.includes(col.name);
-                  return (
-                    <button
-                      key={col.name}
-                      onClick={() => {
-                        setSelectedColors((prev) =>
-                          isSelected ? prev.filter((c) => c !== col.name) : [...prev, col.name]
-                        );
-                      }}
-                      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-all ${
-                        isSelected
-                          ? 'border-[#363636] bg-[#363636] text-white'
-                          : 'border-[#DADADA] bg-white text-[#575757] hover:border-[#6FC341]'
-                      }`}
-                    >
-                      <span
-                        className="h-2.5 w-2.5 rounded-full border border-black/10"
-                        style={{ backgroundColor: col.hex }}
-                      />
-                      <span>{col.name}</span>
-                    </button>
-                  );
-                })}
+            {availableColors.length > 0 && (
+              <div className="pt-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#363636] mb-3">
+                  Color
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {availableColors.map((col) => {
+                    const isSelected = selectedColors.includes(col.name);
+                    return (
+                      <button
+                        key={col.name}
+                        onClick={() => {
+                          setSelectedColors((prev) =>
+                            isSelected ? prev.filter((c) => c !== col.name) : [...prev, col.name]
+                          );
+                        }}
+                        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-all ${
+                          isSelected
+                            ? 'border-[#363636] bg-[#363636] text-white'
+                            : 'border-[#DADADA] bg-white text-[#575757] hover:border-[#6FC341]'
+                        }`}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full border border-black/10"
+                          style={{ backgroundColor: col.hex }}
+                        />
+                        <span>{col.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </aside>
 
           {/* PRODUCT GRID CONTAINER */}
@@ -485,7 +532,7 @@ function CatalogueContent() {
               <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#DADADA] p-12 text-center">
                 <p className="text-base font-semibold text-[#363636]">No outfits match your filters</p>
                 <p className="mt-1 text-xs text-[#757575] max-w-sm">
-                  Try clearing some filter criteria like size or price to view more pure cotton styles.
+                  Try clearing some filter criteria like size or price to view more styles.
                 </p>
                 <button
                   onClick={resetFilters}
@@ -528,30 +575,56 @@ function CatalogueContent() {
               <div>
                 <h4 className="font-bold text-[#363636] uppercase mb-2">Category</h4>
                 <div className="space-y-1.5">
-                  {['all', 'girls', 'boys', 'baby'].map((c) => (
-                    <label key={c} className="flex items-center gap-2">
+                  {[
+                    { id: 'all', label: 'All Catalogue' },
+                    { id: 'boys', label: 'Boys' },
+                    { id: 'girls', label: 'Girls' },
+                    { id: 'unisex', label: 'Unisex' },
+                  ].map((c) => (
+                    <label key={c.id} className="flex items-center gap-2">
                       <input
                         type="radio"
-                        checked={selectedCategory === c}
-                        onChange={() => setSelectedCategory(c)}
+                        checked={selectedCategory === c.id}
+                        onChange={() => setSelectedCategory(c.id)}
                         className="accent-[#6FC341]"
                       />
-                      <span className="capitalize">{c}</span>
+                      <span>{c.label}</span>
                     </label>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className="font-bold text-[#363636] uppercase mb-2">Organic Purity</h4>
-                <label className="flex items-center gap-2 text-[#208833]">
+                <h4 className="font-bold text-[#363636] uppercase mb-2">Season</h4>
+                <div className="space-y-1.5">
+                  {[
+                    { id: 'all', label: 'All Seasons' },
+                    { id: 'summer', label: 'Summer Wear' },
+                    { id: 'winter', label: 'Winter Wear' },
+                  ].map((s) => (
+                    <label key={s.id} className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        checked={selectedSeason === s.id}
+                        onChange={() => setSelectedSeason(s.id)}
+                        className="accent-[#6FC341]"
+                      />
+                      <span>{s.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-bold text-[#363636] uppercase mb-2">Availability</h4>
+                <label className="flex items-center gap-2 text-[#575757]">
                   <input
                     type="checkbox"
-                    checked={onlyOrganic}
-                    onChange={(e) => setOnlyOrganic(e.target.checked)}
-                    className="accent-[#208833]"
+                    checked={inStockOnly}
+                    onChange={(e) => setInStockOnly(e.target.checked)}
+                    className="accent-[#6FC341]"
                   />
-                  <span>100% GOTS Organic Cotton Only</span>
+                  <span>In-Stock Only</span>
                 </label>
               </div>
 

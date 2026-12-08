@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Pumkin Cotton Casuals | Inventory Admin',
-  description: 'Stock and inventory management admin panel for Pumkin Cotton Casuals.',
+  title: 'PUMPKIN | Inventory Admin — Shri Bhagwati Textiles',
+  description: 'Stock and inventory management admin panel for PUMPKIN (Shri Bhagwati Textiles).',
 };
 
 export default function RootLayout({

@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Printer,
 } from 'lucide-react';
+import { BUSINESS_INFO } from '@/lib/business-info';
 
 interface OrderReceiptItem {
   sku: string;
@@ -82,7 +83,7 @@ function OrderSuccessContent() {
           </span>
 
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#212121] print:text-xl">
-            Thank You for Shopping Pumkin Cotton!
+            Thank You for Shopping {BUSINESS_INFO.brandName}!
           </h1>
 
           <p className="mt-2 text-xs sm:text-sm text-[#575757] max-w-md mx-auto print:hidden">
@@ -111,8 +112,11 @@ function OrderSuccessContent() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3 mb-3">
                 <div>
                   <h2 className="text-xs font-bold uppercase tracking-wider text-[#212121]">
-                    Order Details &amp; Tax Invoice
+                    Order Details &amp; Tax Invoice — {BUSINESS_INFO.businessName} ({BUSINESS_INFO.brandName})
                   </h2>
+                  <p className="text-[11px] text-[#757575]">
+                    Seller: {BUSINESS_INFO.address} • Care: {BUSINESS_INFO.customerCare} • {BUSINESS_INFO.email}
+                  </p>
                   <p className="text-[11px] text-[#757575]">
                     Billed to: {orderDetails.customer.fullName} ({orderDetails.customer.mobile}) •{' '}
                     {orderDetails.customer.houseNo}, {orderDetails.customer.street},{' '}

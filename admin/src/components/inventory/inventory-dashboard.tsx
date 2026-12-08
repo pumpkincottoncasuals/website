@@ -238,9 +238,9 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
             </div>
             <div>
               <h1 className="text-base font-bold text-slate-900">
-                Pumkin Cotton Casuals
+                PUMPKIN
               </h1>
-              <p className="text-xs text-slate-500">Inventory Admin Panel</p>
+              <p className="text-xs text-slate-500">Shri Bhagwati Textiles • Inventory Admin Panel</p>
             </div>
           </div>
 

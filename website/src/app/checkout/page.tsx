@@ -126,7 +126,7 @@ export default function CheckoutPage() {
         <div className="flex items-center justify-between border-b border-[#DADADA] pb-4 mb-6">
           <div>
             <h1 className="text-xl font-bold text-[#212121]">Express Secure Checkout</h1>
-            <p className="text-xs text-[#757575]">Order reference: 100% Pure Combed Cotton Outfits</p>
+            <p className="text-xs text-[#757575]">Order reference: PUMPKIN Kids Casuals</p>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-[#208833] font-semibold">
             <Lock className="h-4 w-4" />

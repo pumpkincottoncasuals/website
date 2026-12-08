@@ -11,11 +11,11 @@ import { ClarityAnalytics } from '@/components/analytics/clarity';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Pumkin Cotton Casuals | 100% Pure Organic Cotton Kids Clothing',
+  title: 'PUMPKIN | Kids Casuals & Everyday Wear — Shri Bhagwati Textiles',
   description:
-    'Shop the finest 100% pure combed cotton children wear inspired by FirstCry design standards. Breathable frocks, rompers, polo sets, and organic infant essentials.',
+    'Shop comfortable kids casuals by PUMPKIN (Shri Bhagwati Textiles). Frocks, rompers, night suits, and everyday kids essentials.',
   keywords:
-    'kids clothing, cotton frocks, baby rompers, organic cotton clothes, boys casual sets, childrens fashion, toddler clothing india',
+    'kids clothing, kids frocks, baby rompers, night suits, boys casual sets, childrens fashion, toddler clothing india',
 };
 
 export default function RootLayout({

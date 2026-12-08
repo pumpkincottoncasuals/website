@@ -310,7 +310,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <div className="absolute top-3 left-3 flex flex-col gap-1.5">
                 {product.isOrganic && (
                   <span className="rounded-xs bg-[#208833] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-2xs">
-                    🌱 100% Organic Cotton
+                    Soft Knit Fabric
                   </span>
                 )}
                 {product.isBestSeller && (
@@ -430,7 +430,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   )}
                 </div>
                 <p className="mt-1 text-[11px] text-[#757575]">
-                  Inclusive of all taxes • 100% Pure Organic Cotton
+                  Inclusive of all taxes • Soft Knit Fabric
                 </p>
               </div>
 
@@ -681,7 +681,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     </tr>
                     <tr>
                       <td className="p-3 font-semibold text-[#363636]">GOTS Certified Organic</td>
-                      <td className="p-3 text-[#208833] font-medium">{product.isOrganic ? 'Yes, Certified' : 'Standard 100% Combed Cotton'}</td>
+                      <td className="p-3 text-[#208833] font-medium">Soft Knit / Combed Fabric</td>
                     </tr>
                     <tr className="bg-[#F8F8F8]">
                       <td className="p-3 font-semibold text-[#363636]">SKU Number</td>
@@ -699,7 +699,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             {activeTab === 'care' && (
               <div className="max-w-2xl space-y-3">
                 <p className="text-xs font-semibold text-[#363636]">
-                  Preserving Pure Cotton Softness:
+                  Preserving Fabric Softness:
                 </p>
                 <ul className="space-y-2">
                   {product.careInstructions.map((c, i) => (

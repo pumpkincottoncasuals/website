@@ -110,7 +110,7 @@ export function HomeClient({ products }: HomeClientProps) {
       return [
         {
           id: 'default',
-          title: 'Pumkin Cotton Casuals Kids Collection',
+          title: 'PUMPKIN Kids Collection',
           tagline: 'SOFT KNITS • FULL SLEEVES • EVERYDAY COMFORT',
           description:
             'Explore our active collection of kids frocks, night suits, rompers, and casual sets.',
@@ -339,7 +339,7 @@ export function HomeClient({ products }: HomeClientProps) {
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-sm text-[#757575]">
-                        Pumkin Cotton Casuals
+                        PUMPKIN
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
@@ -565,7 +565,7 @@ export function HomeClient({ products }: HomeClientProps) {
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-sm text-[#757575]">
-                  Pumkin Cotton Casuals
+                  PUMPKIN
                 </div>
               )}
               <div className="absolute top-4 left-4 rounded-xs bg-[#FF7043] px-2.5 py-1 text-xs font-bold text-white uppercase">
@@ -632,7 +632,7 @@ export function HomeClient({ products }: HomeClientProps) {
       <section className="bg-[#D9F3F4] py-8 border-t border-[#B2EBF2]">
         <div className="mx-auto max-w-[1012px] px-4 text-center">
           <span className="rounded-xs bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#07457D] shadow-2xs">
-            Join The Pumkin Club
+            Join The PUMPKIN Club
           </span>
           <h3 className="mt-2 text-xl font-bold text-[#212121]">
             Get 15% OFF on Your First Order Above ₹499

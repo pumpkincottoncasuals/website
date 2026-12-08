@@ -101,7 +101,7 @@ export function QuickViewModal() {
                   </>
                 )}
               </div>
-              <p className="text-[11px] text-[#757575]">Inclusive of all taxes • 100% Pure Cotton</p>
+              <p className="text-[11px] text-[#757575]">Inclusive of all taxes</p>
 
               {/* Color */}
               {quickViewProduct.colors.length > 0 && (

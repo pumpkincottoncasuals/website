@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/context/store-context';
+import { BUSINESS_INFO } from '@/lib/business-info';
 import {
   MapPin,
   ShieldCheck,
@@ -12,6 +13,8 @@ import {
   PhoneCall,
   Mail,
   CheckCircle,
+  MessageCircle,
+  Clock,
 } from 'lucide-react';
 
 export function Footer() {
@@ -46,8 +49,8 @@ export function Footer() {
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-white">100% Pure Cotton</p>
-              <p className="text-[11px] text-[#BDBDBD]">GOTS-certified non-toxic dyes</p>
+              <p className="text-xs font-semibold text-white">Soft Knit Fabrics</p>
+              <p className="text-[11px] text-[#BDBDBD]">Sinker, Interlock &amp; Pollyfil</p>
             </div>
           </div>
 
@@ -90,9 +93,12 @@ export function Footer() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2 mb-3">
               <span className="text-xl">🎃</span>
-              <span className="text-base font-bold text-white tracking-wide">
-                Pumkin <span className="text-[#FF7043]">Cotton</span> Casuals
-              </span>
+              <div>
+                <span className="text-base font-bold text-[#FF7043] tracking-wide block leading-none">
+                  {BUSINESS_INFO.brandName}
+                </span>
+                <span className="text-[11px] text-[#BDBDBD]">{BUSINESS_INFO.businessName}</span>
+              </div>
             </div>
             <p className="text-xs leading-relaxed text-[#BDBDBD] max-w-sm mb-4">
               Premium children&apos;s cotton apparel thoughtfully designed for playtime comfort, sensitive baby skin, and durability.
@@ -212,18 +218,47 @@ export function Footer() {
             </h4>
             <div className="space-y-2.5 text-xs text-[#BDBDBD]">
               <div className="flex items-start gap-2">
+                <MapPin className="h-4 w-4 text-[#FF7043] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-white">{BUSINESS_INFO.businessName}</p>
+                  <p className="text-[11px]">{BUSINESS_INFO.address}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
                 <PhoneCall className="h-4 w-4 text-[#6FC341] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-white">1800-PUMPKIN (786-7546)</p>
-                  <p className="text-[11px]">Mon-Sat: 9:00 AM - 7:00 PM IST</p>
+                  <p className="font-semibold text-white">
+                    <a href={BUSINESS_INFO.primaryPhoneHref} className="hover:underline">
+                      {BUSINESS_INFO.mobileNumbers[0]}
+                    </a>
+                    {' / '}
+                    <a href={BUSINESS_INFO.secondaryPhoneHref} className="hover:underline">
+                      {BUSINESS_INFO.mobileNumbers[1]}
+                    </a>
+                  </p>
+                  <p className="text-[11px]">Customer Care: {BUSINESS_INFO.customerCare}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#FF7043] shrink-0" />
-                <span className="text-white">care@pumkincasuals.com</span>
+                <MessageCircle className="h-4 w-4 text-[#6FC341] shrink-0" />
+                <a
+                  href={BUSINESS_INFO.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white hover:underline"
+                >
+                  WhatsApp: {BUSINESS_INFO.whatsappNumber}
+                </a>
               </div>
-              <div className="pt-2 text-[11px] text-[#9E9E9E]">
-                Made with ❤️ in India for kids worldwide.
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-[#FF7043] shrink-0" />
+                <a href={BUSINESS_INFO.emailHref} className="text-white hover:underline break-all">
+                  {BUSINESS_INFO.email}
+                </a>
+              </div>
+              <div className="flex items-start gap-2">
+                <Clock className="h-4 w-4 text-[#BDBDBD] shrink-0 mt-0.5" />
+                <span className="text-[11px]">{BUSINESS_INFO.workingHours}</span>
               </div>
             </div>
           </div>
@@ -231,7 +266,7 @@ export function Footer() {
 
         {/* Bottom Bar: Copyright & Payment icons */}
         <div className="mt-10 border-t border-[#3D3D3D] pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#9E9E9E]">
-          <p>© 2026 Pumkin Cotton Casuals. All rights reserved. Designed to specifications.</p>
+          <p>© 2026 {BUSINESS_INFO.businessName} ({BUSINESS_INFO.brandName}). All rights reserved.</p>
           <div className="flex items-center gap-3 text-[11px]">
             <span className="rounded-xs bg-[#3D3D3D] px-2 py-1 text-white">Razorpay Secure</span>
             <span className="rounded-xs bg-[#3D3D3D] px-2 py-1 text-white">UPI / GPay</span>

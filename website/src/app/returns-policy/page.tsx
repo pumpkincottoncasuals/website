@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { RotateCcw, ShieldCheck, CheckCircle2, ArrowRight, HelpCircle } from 'lucide-react';
+import { BUSINESS_INFO } from '@/lib/business-info';
 
 export default function ReturnsPolicyPage() {
   return (
@@ -28,7 +29,16 @@ export default function ReturnsPolicyPage() {
             </span>
             <h3 className="text-sm font-bold text-[#212121] mb-1">Initiate in 1-Click</h3>
             <p className="text-xs text-[#575757]">
-              Head to Track Order or WhatsApp our team with your Order ID. Choose Return for refund or Free Size Exchange.
+              Head to Track Order or{' '}
+              <a
+                href={BUSINESS_INFO.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#146AFF] font-medium hover:underline"
+              >
+                WhatsApp our team ({BUSINESS_INFO.whatsappNumber})
+              </a>{' '}
+              with your Order ID. Choose Return for refund or Free Size Exchange.
             </p>
           </div>
 
@@ -61,7 +71,7 @@ export default function ReturnsPolicyPage() {
               <span>What items are eligible for Return or Exchange?</span>
             </h4>
             <p>
-              All pure cotton frocks, t-shirts, shirts, shorts, sets, and sleepsuits can be returned or exchanged within 7 days of delivery, provided the garment is unused, unwashed, and has its original tags attached.
+              All frocks, t-shirts, shirts, shorts, sets, and sleepsuits can be returned or exchanged within 7 days of delivery, provided the garment is unused, unwashed, and has its original tags attached.
             </p>
           </div>
 
@@ -81,7 +91,11 @@ export default function ReturnsPolicyPage() {
               <span>How does refund work for Cash on Delivery (COD) orders?</span>
             </h4>
             <p>
-              For COD orders, our customer care team will message you to collect your preferred UPI ID (Google Pay, PhonePe, Paytm) or bank account details, and funds are transferred instantly.
+              For COD orders, our customer care team ({BUSINESS_INFO.customerCare}, {BUSINESS_INFO.workingHours}) will message you to collect your preferred UPI ID (Google Pay, PhonePe, Paytm) or bank account details, and funds are transferred instantly, or reach us at{' '}
+              <a href={BUSINESS_INFO.emailHref} className="text-[#146AFF] hover:underline">
+                {BUSINESS_INFO.email}
+              </a>
+              .
             </p>
           </div>
         </div>

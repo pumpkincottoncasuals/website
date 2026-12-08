@@ -66,7 +66,7 @@ export default function CartPage() {
         </div>
         <h1 className="text-2xl font-bold text-[#212121]">Your Shopping Bag is Empty</h1>
         <p className="mt-2 text-xs sm:text-sm text-[#757575] max-w-sm">
-          There are no outfits in your bag yet. Explore pure cotton frocks, rompers, and comfortable playwear for kids.
+          There are no outfits in your bag yet. Explore frocks, rompers, and comfortable playwear for kids.
         </p>
         <Link
           href="/shop"
@@ -89,7 +89,7 @@ export default function CartPage() {
               Shopping Bag ({cartCount} {cartCount === 1 ? 'Item' : 'Items'})
             </h1>
             <p className="text-xs text-[#757575] mt-0.5">
-              100% Pure Combed Cotton Outfits for Little Ones
+              Comfortable Kids Outfits for Little Ones
             </p>
           </div>
 
@@ -112,7 +112,7 @@ export default function CartPage() {
             <p className="font-semibold text-[#D84315] flex items-center gap-1.5">
               <Truck className="h-4 w-4" />
               <span>
-                Add ₹{remainingForFree} more pure cotton clothes to enjoy <strong>FREE Shipping</strong>!
+                Add ₹{remainingForFree} more to your bag to enjoy <strong>FREE Shipping</strong>!
               </span>
             </p>
           </div>
@@ -246,9 +246,9 @@ export default function CartPage() {
                 <ShieldCheck className="h-6 w-6" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-[#212121]">Pumkin 100% Pure Cotton Promise</p>
+                <p className="font-bold text-[#212121]">PUMPKIN Quality Promise</p>
                 <p className="text-[#757575] mt-0.5">
-                  Every garment is made with combed cotton and azo-free safe dyes. If your child feels even slight irritation, return within 7 days for full refund.
+                  Every garment is crafted with soft, kid-friendly fabrics. If sizing isn&apos;t right, return within 7 days for a full refund or exchange.
                 </p>
               </div>
             </div>
@@ -372,7 +372,7 @@ export default function CartPage() {
               </div>
 
               <div className="mt-3 rounded-xs bg-[#E8F5E9] p-2 text-center text-xs font-semibold text-[#2E7D32]">
-                You are saving ₹{cartDiscount + couponDiscount} on this pure cotton order!
+                You are saving ₹{cartDiscount + couponDiscount} on this order!
               </div>
 
               <Link

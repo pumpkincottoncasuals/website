@@ -12,7 +12,7 @@ export default function Home() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-16 text-center text-sm text-[#757575]">
-          Loading Pumkin Cotton Casuals...
+          Loading PUMPKIN...
         </div>
       }
     >

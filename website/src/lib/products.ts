@@ -34,6 +34,7 @@ const COLOR_HEX_MAP: Record<string, string> = {
   beige: '#D7CCC8',
   cream: '#FFF8E1',
   teal: '#80CBC4',
+  cyan: '#06B6D4',
   purple: '#7E57C2',
   orange: '#FF7043',
 };
@@ -109,7 +110,7 @@ export function mapDbProductToProduct(
     sku: row.sku,
     productGroupId: row.product_group_id,
     name: row.title,
-    brand: 'Pumkin Cotton Casuals',
+    brand: 'PUMPKIN',
     category: mapCategory(row.categories),
     subcategory: mapSeason(row.categories),
     price,
@@ -120,11 +121,11 @@ export function mapDbProductToProduct(
     images: row.images,
     description: row.description,
     features: [
-      '100% Pure Combed Cotton',
-      'Skin-friendly azo-free dyes',
+      'Soft & Breathable Knit Fabric',
+      'Skin-friendly safe dyes',
       'Breathable all-day comfort fit',
     ],
-    fabric: '100% Pure Combed Cotton',
+    fabric: 'Soft Knit Fabric',
     careInstructions: [
       'Machine wash gentle at 30°C',
       'Wash inside out with similar colors',

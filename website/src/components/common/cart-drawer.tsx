@@ -74,7 +74,7 @@ export function CartDrawer() {
               </div>
               <h3 className="text-base font-medium text-[#212121]">Your bag is empty</h3>
               <p className="mt-1 text-xs text-[#757575] max-w-xs">
-                Explore our pure cotton collections for girls, boys, and newborns.
+                Explore our collections for girls, boys, and newborns.
               </p>
               <button
                 onClick={() => setIsCartDrawerOpen(false)}

@@ -23,7 +23,7 @@ export default function WishlistPage() {
         </div>
         <h1 className="text-2xl font-bold text-[#212121]">Your Wishlist is Empty</h1>
         <p className="mt-2 text-xs sm:text-sm text-[#757575] max-w-sm">
-          Save your favorite pure cotton frocks, rompers, and play sets to buy later or track when they go on offer.
+          Save your favorite frocks, rompers, and play sets to buy later or track when they go on offer.
         </p>
         <Link
           href="/shop"

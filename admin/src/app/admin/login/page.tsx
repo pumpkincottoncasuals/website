@@ -49,10 +49,10 @@ function LoginForm() {
             <ShieldCheck className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-bold text-slate-900">
-            Pumkin Cotton Casuals
+            PUMPKIN
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Sign in to the Inventory Admin Panel
+            Shri Bhagwati Textiles • Inventory Admin Panel
           </p>
         </div>
 
@@ -78,7 +78,7 @@ function LoginForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@pumkincottoncasuals.com"
+                placeholder="pumpkincottoncasuals@gmail.com"
                 className="w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:border-[#6FC341] focus:outline-none focus:ring-2 focus:ring-[#6FC341]/20"
               />
             </div>

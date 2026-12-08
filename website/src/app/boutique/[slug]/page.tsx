@@ -21,7 +21,7 @@ async function BoutiqueCatalogLoader() {
           Showing <strong className="text-[#363636]">{products.length}</strong> exclusive boutique pieces
         </span>
         <div className="flex items-center gap-1 text-[#208833] font-medium">
-          <Heart className="h-3.5 w-3.5" /> Handpicked by Pumkin Stylists
+          <Heart className="h-3.5 w-3.5" /> Handpicked by PUMPKIN Stylists
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export default async function BoutiquePage({
                   Curated Boutique
                 </span>
                 <span className="text-xs text-[#208833] font-semibold flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5" /> 100% Combed & GOTS Cotton
+                  <ShieldCheck className="h-3.5 w-3.5" /> Soft &amp; Breathable Fabrics
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#212121] mt-2">

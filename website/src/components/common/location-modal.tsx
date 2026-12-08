@@ -65,7 +65,7 @@ export function LocationModal() {
         </div>
 
         <p className="text-[13px] text-[#575757] mb-4">
-          Enter your 6-digit PIN code to check delivery speed, cod availability, and local offers for Pumkin Cotton Casuals.
+          Enter your 6-digit PIN code to check delivery speed, cod availability, and local offers for PUMPKIN.
         </p>
 
         <form onSubmit={handleApplyPincode} className="mb-5">
