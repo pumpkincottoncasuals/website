@@ -62,6 +62,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               priority={priority}
+              loading={priority ? undefined : 'lazy'}
+              decoding="async"
               className="object-cover transition-transform duration-400 ease-out group-hover:scale-105"
             />
           </Link>

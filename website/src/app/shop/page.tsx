@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState, useMemo, useEffect } from 'react';
+import React, { Suspense, useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useStoreProducts } from '@/lib/use-products';
@@ -58,6 +58,20 @@ function CatalogueContent() {
   const [sortBy, setSortBy] = useState<string>('popular');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
   const [gridColumns, setGridColumns] = useState<3 | 4>(4);
+  const [batchSize, setBatchSize] = useState<number>(12);
+  const [visibleCount, setVisibleCount] = useState<number>(12);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const updateBatchSize = () => {
+      const nextBatch = window.innerWidth < 768 ? 8 : 12;
+      setBatchSize(nextBatch);
+      setVisibleCount((prev) => (prev <= 12 ? nextBatch : prev));
+    };
+    updateBatchSize();
+    window.addEventListener('resize', updateBatchSize);
+    return () => window.removeEventListener('resize', updateBatchSize);
+  }, []);
 
   useEffect(() => {
     setSelectedCategory(initialCategory);
@@ -177,6 +191,32 @@ function CatalogueContent() {
     selectedFabrics.length > 0 ||
     maxPrice < maxPriceBound ||
     minDiscount > 0;
+
+  // Reset visible items to initial batch (8 on mobile, 12 on PC) when filters/sort change
+  useEffect(() => {
+    setVisibleCount(batchSize);
+  }, [filteredProducts, batchSize]);
+
+  // Lazy load next batch as user scrolls near the bottom
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || visibleCount >= filteredProducts.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + batchSize, filteredProducts.length));
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredProducts.length, batchSize]);
+
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const hasMoreProducts = visibleCount < filteredProducts.length;
 
   const renderFilterControls = (scope: 'desktop' | 'mobile') => (
     <>
@@ -548,15 +588,33 @@ function CatalogueContent() {
                 </button>
               </div>
             ) : (
-              <div
-                className={`grid grid-cols-2 ${
-                  gridColumns === 3 ? 'md:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'
-                } gap-4`}
-              >
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <div
+                  className={`grid grid-cols-2 ${
+                    gridColumns === 3 ? 'md:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'
+                  } gap-4`}
+                >
+                  {visibleProducts.map((product, idx) => (
+                    <ProductCard key={product.id} product={product} priority={idx < 4} />
+                  ))}
+                </div>
+
+                {hasMoreProducts && (
+                  <div ref={loadMoreRef} className="mt-8 flex flex-col items-center gap-2 py-4">
+                    <p className="text-xs text-[#757575]">
+                      Showing {visibleProducts.length} of {filteredProducts.length} styles
+                    </p>
+                    <button
+                      onClick={() =>
+                        setVisibleCount((prev) => Math.min(prev + batchSize, filteredProducts.length))
+                      }
+                      className="rounded-xs border border-[#DADADA] bg-white px-5 py-2 text-xs font-semibold text-[#363636] hover:border-[#6FC341] hover:text-[#208833] transition-colors"
+                    >
+                      Load More Styles
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </main>
         </div>
