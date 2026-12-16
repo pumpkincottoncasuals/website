@@ -147,7 +147,7 @@ export function Footer() {
 
           {/* Column 1: Shop Collections */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white! mb-3">
               Cotton Collections
             </h4>
             <ul className="space-y-2 text-xs text-[#BDBDBD]">
@@ -186,7 +186,7 @@ export function Footer() {
 
           {/* Column 2: Quick Links & Customer Support */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider !text-white mb-3">
               Customer Support
             </h4>
             <ul className="space-y-2 text-xs text-[#BDBDBD]">
@@ -230,7 +230,7 @@ export function Footer() {
 
           {/* Column 3: Contact & Help */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white! mb-3">
               Reach Out to Us
             </h4>
             <div className="space-y-2.5 text-xs text-[#BDBDBD]">
