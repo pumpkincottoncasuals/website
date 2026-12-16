@@ -143,12 +143,12 @@ export function Header() {
                       onClick={() => setIsSearchFocused(false)}
                       className="flex items-center gap-3 p-2 rounded-xs hover:bg-[#F8F8F8] transition-colors"
                     >
-                      <div className="relative h-10 w-8 shrink-0 overflow-hidden rounded-xs border border-[#E0E0E0]">
+                      <div className="relative h-10 w-8 shrink-0 overflow-hidden rounded-xs border border-[#E0E0E0] bg-[#F8F8F8]">
                         <Image
                           src={product.images[0]}
                           alt={product.name}
                           fill
-                          className="object-cover"
+                          className="object-contain"
                         />
                       </div>
                       <div className="flex-1 min-w-0">

@@ -335,7 +335,7 @@ export function HomeClient({ products }: HomeClientProps) {
                         alt={slide.title}
                         fill
                         priority={index === 0}
-                        className="object-cover"
+                        className="object-contain"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-sm text-[#757575]">
@@ -424,7 +424,7 @@ export function HomeClient({ products }: HomeClientProps) {
                         src={cat.image}
                         alt={cat.name}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                       />
                     </div>
                   </div>
@@ -561,7 +561,7 @@ export function HomeClient({ products }: HomeClientProps) {
                   src={spotlightProduct.images[0]}
                   alt={spotlightProduct.name}
                   fill
-                  className="object-cover"
+                  className="object-contain"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-sm text-[#757575]">

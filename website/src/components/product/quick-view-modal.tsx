@@ -50,7 +50,7 @@ export function QuickViewModal() {
                 src={quickViewProduct.images[selectedImageIndex] || quickViewProduct.images[0]}
                 alt={quickViewProduct.name}
                 fill
-                className="object-cover"
+                className="object-contain"
               />
             </div>
             {quickViewProduct.images.length > 1 && (
@@ -59,11 +59,11 @@ export function QuickViewModal() {
                   <button
                     key={img}
                     onClick={() => setSelectedImageIndex(i)}
-                    className={`relative h-14 w-12 shrink-0 overflow-hidden rounded-xs border ${
+                    className={`relative h-14 w-12 shrink-0 overflow-hidden rounded-xs border bg-[#F8F8F8] ${
                       selectedImageIndex === i ? 'border-[#6FC341] ring-1 ring-[#6FC341]' : 'border-[#E0E0E0]'
                     }`}
                   >
-                    <Image src={img} alt="Thumb" fill className="object-cover" />
+                    <Image src={img} alt="Thumb" fill className="object-contain" />
                   </button>
                 ))}
               </div>

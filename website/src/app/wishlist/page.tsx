@@ -75,7 +75,7 @@ export default function WishlistPage() {
                         src={product.images[0]}
                         alt={product.name}
                         fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-contain transition-transform duration-300 group-hover:scale-105"
                       />
                     </Link>
 

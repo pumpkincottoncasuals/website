@@ -64,7 +64,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               priority={priority}
               loading={priority ? undefined : 'lazy'}
               decoding="async"
-              className="object-cover transition-transform duration-400 ease-out group-hover:scale-105"
+              className="object-contain transition-transform duration-400 ease-out group-hover:scale-105"
             />
           </Link>
 

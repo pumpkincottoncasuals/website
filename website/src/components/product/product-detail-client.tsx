@@ -303,7 +303,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 alt={product.name}
                 fill
                 priority
-                className="object-cover transition-transform duration-300 hover:scale-105"
+                className="object-contain transition-transform duration-300 hover:scale-105"
               />
 
               {/* Badges */}
@@ -339,13 +339,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <button
                     key={`${img}-${idx}`}
                     onClick={() => setSelectedImage(idx)}
-                    className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-[6px] border transition-all ${
+                    className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-[6px] border bg-[#F8F8F8] transition-all ${
                       selectedImage === idx
                         ? 'border-[#6FC341] ring-2 ring-[#6FC341]/30'
                         : 'border-[#DADADA] opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <Image src={img} alt={`Thumb ${idx + 1}`} fill className="object-cover" />
+                    <Image src={img} alt={`Thumb ${idx + 1}`} fill className="object-contain" />
                   </button>
                 ))}
               </div>

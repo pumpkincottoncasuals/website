@@ -425,8 +425,8 @@ export default function CheckoutPage() {
                       key={`${item.product.sku}-${item.selectedColor || ''}-${item.selectedSize}`}
                       className="pt-2 flex gap-3 text-xs"
                     >
-                      <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xs border border-[#E0E0E0]">
-                        <Image src={item.product.images[0]} alt={item.product.name} fill className="object-cover" />
+                      <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xs border border-[#E0E0E0] bg-[#F8F8F8]">
+                        <Image src={item.product.images[0]} alt={item.product.name} fill className="object-contain" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-[#212121] truncate">{item.product.name}</p>

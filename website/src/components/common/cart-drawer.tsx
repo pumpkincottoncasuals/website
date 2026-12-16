@@ -91,7 +91,7 @@ export function CartDrawer() {
                     src={item.product.images[0]}
                     alt={item.product.name}
                     fill
-                    className="object-cover"
+                    className="object-contain"
                   />
                 </div>
                 <div className="flex flex-1 flex-col justify-between">
