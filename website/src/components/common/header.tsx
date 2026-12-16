@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { NavLink } from '@/components/common/nav-link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
 import { useStoreProducts } from '@/lib/use-products';
@@ -302,60 +303,46 @@ export function Header() {
       <nav className="border-t border-[#D4D4D4] border-b border-[#D4D4D4] bg-white text-[13px] font-medium text-[#363636]">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-4 sm:px-6">
           <div className="flex items-center overflow-x-auto no-scrollbar py-0.5">
-            <Link
-              href="/shop"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              All Catalogue
-            </Link>
-            <Link
-              href="/shop?category=boys"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              Boys
-            </Link>
-            <Link
-              href="/shop?category=girls"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              Girls
-            </Link>
-            <Link
-              href="/shop?category=unisex"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              Unisex
-            </Link>
-            <Link
-              href="/shop?q=summer"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              Summer Wear
-            </Link>
-            <Link
-              href="/shop?q=winter"
-              className="whitespace-nowrap px-3.5 py-2.5 text-[#363636] hover:text-[#FF7043] border-b-2 border-transparent hover:border-[#FF7043] transition-colors"
-            >
-              Winter Wear
-            </Link>
-            <Link
+            {[
+              { href: '/shop', label: 'All Catalogue' },
+              { href: '/shop?category=boys', label: 'Boys' },
+              { href: '/shop?category=girls', label: 'Girls' },
+              { href: '/shop?category=unisex', label: 'Unisex' },
+              { href: '/shop?q=summer', label: 'Summer Wear' },
+              { href: '/shop?q=winter', label: 'Winter Wear' },
+            ].map((item) => (
+              <NavLink
+                key={item.href}
+                href={item.href}
+                className="whitespace-nowrap px-3.5 py-2.5 border-b-2 transition-colors"
+                activeClassName="text-[#FF7043] border-[#FF7043] font-semibold"
+                inactiveClassName="text-[#363636] border-transparent hover:text-[#FF7043] hover:border-[#FF7043]"
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            <NavLink
               href="/shop?discount=10"
-              className="flex items-center gap-1 whitespace-nowrap px-3.5 py-2.5 text-[#FC3B3B] font-bold hover:text-[#d32f2f] border-b-2 border-transparent hover:border-[#FC3B3B] transition-colors"
+              className="flex items-center gap-1 whitespace-nowrap px-3.5 py-2.5 text-[#FC3B3B] font-bold border-b-2 transition-colors"
+              activeClassName="text-[#d32f2f] border-[#FC3B3B]"
+              inactiveClassName="border-transparent hover:text-[#d32f2f] hover:border-[#FC3B3B]"
             >
               <span>Offers &amp; Deals</span>
               <span className="rounded-xs bg-[#FC3B3B] px-1 py-0.2 text-[9px] uppercase tracking-wider text-white">
                 Save Now
               </span>
-            </Link>
+            </NavLink>
           </div>
 
-          <Link
+          <NavLink
             href="/returns-policy"
-            className="hidden lg:flex items-center gap-2 text-xs text-[#757575] hover:text-[#363636]"
+            className="hidden lg:flex items-center gap-2 text-xs transition-colors"
+            activeClassName="text-[#FF7043] font-semibold"
+            inactiveClassName="text-[#757575] hover:text-[#363636]"
           >
             <RotateCcw className="h-3.5 w-3.5 text-[#FF7043]" />
             <span>7-Day Easy Returns</span>
-          </Link>
+          </NavLink>
         </div>
       </nav>
 
@@ -365,76 +352,61 @@ export function Header() {
           <div className="h-full w-4/5 max-w-sm bg-white p-5 shadow-lg overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <p className="text-xs font-bold uppercase tracking-wider text-[#9E9E9E] mb-3">Shop Categories</p>
             <div className="space-y-1">
-              <Link
-                href="/shop"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                All Catalogue
-              </Link>
-              <Link
-                href="/shop?category=boys"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                Boys
-              </Link>
-              <Link
-                href="/shop?category=girls"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                Girls
-              </Link>
-              <Link
-                href="/shop?category=unisex"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                Unisex
-              </Link>
-              <Link
-                href="/shop?q=summer"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                Summer Wear
-              </Link>
-              <Link
-                href="/shop?q=winter"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#363636] hover:bg-[#F8F8F8]"
-              >
-                Winter Wear
-              </Link>
-              <Link
+              {[
+                { href: '/shop', label: 'All Catalogue' },
+                { href: '/shop?category=boys', label: 'Boys' },
+                { href: '/shop?category=girls', label: 'Girls' },
+                { href: '/shop?category=unisex', label: 'Unisex' },
+                { href: '/shop?q=summer', label: 'Summer Wear' },
+                { href: '/shop?q=winter', label: 'Winter Wear' },
+              ].map((item) => (
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block rounded-xs p-2 text-sm font-medium transition-colors"
+                  activeClassName="bg-[#FFF3E0] text-[#FF7043] font-semibold"
+                  inactiveClassName="text-[#363636] hover:bg-[#F8F8F8]"
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <NavLink
                 href="/shop?discount=10"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#FC3B3B] hover:bg-[#F8F8F8]"
+                className="block rounded-xs p-2 text-sm font-medium text-[#FC3B3B] transition-colors"
+                activeClassName="bg-[#FFEBEE] font-semibold"
+                inactiveClassName="hover:bg-[#F8F8F8]"
               >
                 Offers &amp; Deals
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 href="/returns-policy"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#575757] hover:bg-[#F8F8F8]"
+                className="block rounded-xs p-2 text-sm font-medium transition-colors"
+                activeClassName="bg-[#FFF3E0] text-[#FF7043] font-semibold"
+                inactiveClassName="text-[#575757] hover:bg-[#F8F8F8]"
               >
                 7-Day Easy Returns
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 href="/wishlist"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#FC3B3B] hover:bg-[#F8F8F8]"
+                className="block rounded-xs p-2 text-sm font-medium text-[#FC3B3B] transition-colors"
+                activeClassName="bg-[#FFEBEE] font-semibold"
+                inactiveClassName="hover:bg-[#F8F8F8]"
               >
                 My Wishlist ({wishlist.length})
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 href="/about"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-xs p-2 text-sm font-medium text-[#575757] hover:bg-[#F8F8F8]"
+                className="block rounded-xs p-2 text-sm font-medium transition-colors"
+                activeClassName="bg-[#FFF3E0] text-[#FF7043] font-semibold"
+                inactiveClassName="text-[#575757] hover:bg-[#F8F8F8]"
               >
                 About {BUSINESS_INFO.brandName}
-              </Link>
+              </NavLink>
             </div>
           </div>
         </div>
