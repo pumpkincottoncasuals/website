@@ -152,23 +152,23 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-[#BDBDBD]">
               <li>
+                <Link href="/shop" className="hover:text-white hover:underline">
+                  All Catalogue
+                </Link>
+              </li>
+              <li>
                 <Link href="/shop?category=girls" className="hover:text-white hover:underline">
-                  Girls Frocks & Dresses
+                  Girls Frocks &amp; Dresses
                 </Link>
               </li>
               <li>
                 <Link href="/shop?category=boys" className="hover:text-white hover:underline">
-                  Boys Polo & Shorts Sets
+                  Boys Polo &amp; Shorts Sets
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=baby" className="hover:text-white hover:underline">
-                  Organic Newborn Rompers
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop?organic=true" className="hover:text-white hover:underline">
-                  GOTS Certified Basics
+                <Link href="/shop?category=unisex" className="hover:text-white hover:underline">
+                  Unisex &amp; Newborn Essentials
                 </Link>
               </li>
               <li>
@@ -184,15 +184,35 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 2: Customer Assistance */}
+          {/* Column 2: Quick Links & Customer Support */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               Customer Support
             </h4>
             <ul className="space-y-2 text-xs text-[#BDBDBD]">
               <li>
+                <Link href="/about" className="hover:text-white hover:underline">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white hover:underline">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
                 <Link href="/track-order" className="hover:text-white hover:underline">
                   Track Your Order
+                </Link>
+              </li>
+              <li>
+                <Link href="/cart" className="hover:text-white hover:underline">
+                  Shopping Cart
+                </Link>
+              </li>
+              <li>
+                <Link href="/wishlist" className="hover:text-white hover:underline">
+                  My Wishlist
                 </Link>
               </li>
               <li>
@@ -203,16 +223,6 @@ export function Footer() {
               <li>
                 <Link href="/returns-policy" className="hover:text-white hover:underline">
                   Return, Refund &amp; Cancellation
-                </Link>
-              </li>
-              <li>
-                <Link href="/payment-security" className="hover:text-white hover:underline">
-                  Payment &amp; Security Disclosure
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-white hover:underline">
-                  Cotton Care &amp; FAQs
                 </Link>
               </li>
             </ul>

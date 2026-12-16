@@ -399,6 +399,15 @@ export function Header() {
                 My Wishlist ({wishlist.length})
               </NavLink>
               <NavLink
+                href="/track-order"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-xs p-2 text-sm font-medium transition-colors"
+                activeClassName="bg-[#FFF3E0] text-[#FF7043] font-semibold"
+                inactiveClassName="text-[#575757] hover:bg-[#F8F8F8]"
+              >
+                Track Your Order
+              </NavLink>
+              <NavLink
                 href="/about"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xs p-2 text-sm font-medium transition-colors"
@@ -406,6 +415,15 @@ export function Header() {
                 inactiveClassName="text-[#575757] hover:bg-[#F8F8F8]"
               >
                 About {BUSINESS_INFO.brandName}
+              </NavLink>
+              <NavLink
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-xs p-2 text-sm font-medium transition-colors"
+                activeClassName="bg-[#FFF3E0] text-[#FF7043] font-semibold"
+                inactiveClassName="text-[#575757] hover:bg-[#F8F8F8]"
+              >
+                Contact Us
               </NavLink>
             </div>
           </div>
