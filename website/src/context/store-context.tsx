@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { Product, CartItem, WishlistItem, Coupon } from '@/types';
 import { AVAILABLE_COUPONS } from '@/data/products';
 
@@ -50,6 +50,7 @@ interface StoreContextType {
   totalPayable: number;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  isHydrated: boolean;
 }
 
 const DEFAULT_LOCATION: LocationInfo = {
@@ -60,6 +61,7 @@ const DEFAULT_LOCATION: LocationInfo = {
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
+const emptySubscribe = () => () => {};
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -115,6 +117,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Save changes to localStorage
   useEffect(() => {
@@ -343,6 +350,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         totalPayable,
         toastMessage,
         showToast,
+        isHydrated,
       }}
     >
       {children}

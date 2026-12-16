@@ -4,16 +4,22 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useStore } from '@/context/store-context';
+import { WishlistPageSkeleton, useInitialSkeletonDelay } from '@/components/common/skeletons';
 import { Heart, Trash2, ShoppingBag, ArrowRight, Star } from 'lucide-react';
 
 export default function WishlistPage() {
-  const { wishlist, toggleWishlist, addToCart } = useStore();
+  const { wishlist, toggleWishlist, addToCart, isHydrated } = useStore();
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const isMockLoading = useInitialSkeletonDelay(350);
 
   const handleMoveToBag = (product: typeof wishlist[0]['product']) => {
     const size = selectedSizes[product.id] || product.sizes[0] || 'Default';
     addToCart(product, size);
   };
+
+  if (!isHydrated || isMockLoading) {
+    return <WishlistPageSkeleton />;
+  }
 
   if (wishlist.length === 0) {
     return (

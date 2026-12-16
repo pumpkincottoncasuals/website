@@ -8,6 +8,9 @@ import { SizeGuideModal } from '@/components/common/size-guide-modal';
 import { QuickViewModal } from '@/components/product/quick-view-modal';
 import { Toast } from '@/components/common/toast';
 import { ClarityAnalytics } from '@/components/analytics/clarity';
+import { SkeletonProvider } from '@/components/common/skeleton-provider';
+import { RouteSkeletonGuard } from '@/components/common/route-skeleton-guard';
+import 'react-loading-skeleton/dist/skeleton.css';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -30,17 +33,21 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col font-sans bg-white text-[#363636] overflow-x-clip">
-        <StoreProvider>
-          <Header />
-          <main className="flex-1 w-full overflow-x-clip">{children}</main>
-          <Footer />
-          <CartDrawer />
-          <LocationModal />
-          <SizeGuideModal />
-          <QuickViewModal />
-          <Toast />
-          <ClarityAnalytics />
-        </StoreProvider>
+        <SkeletonProvider>
+          <StoreProvider>
+            <Header />
+            <main className="flex-1 w-full overflow-x-clip">
+              <RouteSkeletonGuard>{children}</RouteSkeletonGuard>
+            </main>
+            <Footer />
+            <CartDrawer />
+            <LocationModal />
+            <SizeGuideModal />
+            <QuickViewModal />
+            <Toast />
+            <ClarityAnalytics />
+          </StoreProvider>
+        </SkeletonProvider>
       </body>
     </html>
   );

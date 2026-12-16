@@ -6,8 +6,9 @@ import Image from 'next/image';
 import { NavLink } from '@/components/common/nav-link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
-import { useStoreProducts } from '@/lib/use-products';
+import { useStoreProductsState } from '@/lib/use-products';
 import { BUSINESS_INFO } from '@/lib/business-info';
+import { SearchResultsSkeleton } from '@/components/common/skeletons';
 import {
   Search,
   ShoppingBag,
@@ -20,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export function Header() {
-  const products = useStoreProducts();
+  const { products, isLoading: isProductsLoading } = useStoreProductsState();
   const router = useRouter();
   const {
     cartCount,
@@ -132,7 +133,9 @@ export function Header() {
           {/* Autocomplete Dropdown */}
           {isSearchFocused && (
             <div className="absolute top-full left-0 mt-1 w-full rounded-sm border border-[#DADADA] bg-white p-2 shadow-lg z-50">
-              {searchResults.length > 0 ? (
+              {isProductsLoading && searchQuery.trim().length > 1 ? (
+                <SearchResultsSkeleton />
+              ) : searchResults.length > 0 ? (
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#757575] px-2 py-1 block">
                     Product Matches

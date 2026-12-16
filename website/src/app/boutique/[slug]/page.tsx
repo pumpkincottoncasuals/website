@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { fetchActiveProducts } from '@/lib/products';
 import { ProductCard } from '@/components/product/product-card';
+import { ProductGridSkeleton } from '@/components/common/skeletons';
 import { Sparkles, ShieldCheck, Heart } from 'lucide-react';
 
 export function generateStaticParams() {
@@ -93,8 +94,8 @@ export default async function BoutiquePage({
       {/* Boutique Catalogue Grid */}
       <Suspense
         fallback={
-          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-8 text-center text-sm text-[#757575]">
-            Loading boutique catalogue...
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-8">
+            <ProductGridSkeleton count={8} />
           </div>
         }
       >

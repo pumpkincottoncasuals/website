@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
+import { CheckoutPageSkeleton, useInitialSkeletonDelay } from '@/components/common/skeletons';
 import {
   ShieldCheck,
   CreditCard,
@@ -28,6 +29,7 @@ export default function CheckoutPage() {
     totalPayable,
     location,
     showToast,
+    isHydrated,
   } = useStore();
 
   // Form State
@@ -47,6 +49,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod' | 'netbanking'>('upi');
   const [upiId, setUpiId] = useState('priyasharma@oksbi');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isMockLoading = useInitialSkeletonDelay(350);
 
   const finalDeliveryFee = deliverySpeed === 'express' ? deliveryFee + 99 : deliveryFee;
   const finalTotal = Math.max(0, totalPayable + (deliverySpeed === 'express' ? 99 : 0));
@@ -103,6 +106,10 @@ export default function CheckoutPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (!isHydrated || isMockLoading) {
+    return <CheckoutPageSkeleton />;
+  }
 
   if (cart.length === 0) {
     return (

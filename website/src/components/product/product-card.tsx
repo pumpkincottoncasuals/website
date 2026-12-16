@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import Skeleton from 'react-loading-skeleton';
 import { Product } from '@/types';
 import { useStore } from '@/context/store-context';
 import { Heart, Star, ShoppingBag, Eye } from 'lucide-react';
@@ -17,6 +18,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || 'Default');
   const [isHovered, setIsHovered] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
 
   const wishlisted = isInWishlist(product.id);
   const isOutOfStock = product.stockQuantity === 0 || !product.inStock;
@@ -56,6 +58,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         {/* Product Image Container */}
         <div className="relative aspect-4/5 w-full overflow-hidden rounded-[4px] bg-[#F8F8F8]">
           <Link href={`/product/${product.slug}`} className="block h-full w-full">
+            {!isImageLoaded && (
+              <div className="absolute inset-0 z-0">
+                <Skeleton height="100%" width="100%" borderRadius={4} className="block leading-none" />
+              </div>
+            )}
             <Image
               src={product.images[currentImageIndex] || product.images[0]}
               alt={product.name}
@@ -64,7 +71,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               priority={priority}
               loading={priority ? undefined : 'lazy'}
               decoding="async"
-              className="object-contain transition-transform duration-400 ease-out group-hover:scale-105"
+              onLoad={() => setIsImageLoaded(true)}
+              className={`object-contain transition-all duration-400 ease-out group-hover:scale-105 ${
+                isImageLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
             />
           </Link>
 

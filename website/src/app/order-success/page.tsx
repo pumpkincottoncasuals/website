@@ -9,6 +9,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { BUSINESS_INFO } from '@/lib/business-info';
+import { OrderSuccessSkeleton } from '@/components/common/skeletons';
 
 interface OrderReceiptItem {
   sku: string;
@@ -247,13 +248,7 @@ function OrderSuccessContent() {
 
 export default function OrderSuccessPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-64 w-full items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#6FC341] border-t-transparent" />
-        </div>
-      }
-    >
+    <Suspense fallback={<OrderSuccessSkeleton />}>
       <OrderSuccessContent />
     </Suspense>
   );

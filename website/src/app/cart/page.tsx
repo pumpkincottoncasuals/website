@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useStore } from '@/context/store-context';
 import { AVAILABLE_COUPONS } from '@/data/products';
+import { CartPageSkeleton, useInitialSkeletonDelay } from '@/components/common/skeletons';
 import {
   Trash2,
   Heart,
@@ -36,6 +37,7 @@ export default function CartPage() {
     totalPayable,
     location,
     setIsLocationModalOpen,
+    isHydrated,
   } = useStore();
 
   const [couponCodeInput, setCouponCodeInput] = useState('');
@@ -55,8 +57,14 @@ export default function CartPage() {
     }
   };
 
+  const isMockLoading = useInitialSkeletonDelay(350);
+
   const freeDeliveryThreshold = 499;
   const remainingForFree = Math.max(0, freeDeliveryThreshold - cartSubtotal);
+
+  if (!isHydrated || isMockLoading) {
+    return <CartPageSkeleton />;
+  }
 
   if (cart.length === 0) {
     return (

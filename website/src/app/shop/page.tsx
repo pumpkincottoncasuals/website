@@ -3,8 +3,9 @@
 import React, { Suspense, useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useStoreProducts } from '@/lib/use-products';
+import { useStoreProductsState } from '@/lib/use-products';
 import { ProductCard } from '@/components/product/product-card';
+import { ShopCatalogueGridSkeleton, ShopPageSkeleton } from '@/components/common/skeletons';
 import {
   Filter,
   X,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 
 function CatalogueContent() {
-  const products = useStoreProducts();
+  const { products, isLoading } = useStoreProductsState();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const initialQuery = searchParams.get('q') || '';
@@ -574,7 +575,9 @@ function CatalogueContent() {
 
           {/* PRODUCT GRID CONTAINER */}
           <main className="flex-1 min-w-0">
-            {filteredProducts.length === 0 ? (
+            {isLoading ? (
+              <ShopCatalogueGridSkeleton gridColumns={gridColumns} count={8} />
+            ) : filteredProducts.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#DADADA] p-12 text-center">
                 <p className="text-base font-semibold text-[#363636]">No outfits match your filters</p>
                 <p className="mt-1 text-xs text-[#757575] max-w-sm">
@@ -662,13 +665,7 @@ function CatalogueContent() {
 
 export default function ShopPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-64 w-full items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#6FC341] border-t-transparent" />
-        </div>
-      }
-    >
+    <Suspense fallback={<ShopPageSkeleton />}>
       <CatalogueContent />
     </Suspense>
   );

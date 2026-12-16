@@ -5,9 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
-import { useStoreProducts } from '@/lib/use-products';
+import { useStoreProductsState } from '@/lib/use-products';
 import { ProductCard } from '@/components/product/product-card';
+import { ProductGridSkeleton } from '@/components/common/skeletons';
 import { useStore } from '@/context/store-context';
+import Skeleton from 'react-loading-skeleton';
 import {
   Star,
   Heart,
@@ -57,6 +59,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   );
 
   const [selectedImage, setSelectedImage] = useState<number>(0);
+  const [isMainImageLoaded, setIsMainImageLoaded] = useState<boolean>(false);
   const [selectedSize, setSelectedSize] = useState<string>(() => {
     if (initialVariant) {
       const vSizes = parseVariantSizes(initialVariant.size);
@@ -266,7 +269,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
     router.push('/checkout');
   };
 
-  const storeProducts = useStoreProducts();
+  const { products: storeProducts, isLoading: isRelatedLoading } = useStoreProductsState();
 
   const relatedProducts = storeProducts.filter(
     (p) => p.id !== product.id && (p.category === product.category || p.isOrganic)
@@ -298,12 +301,20 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="w-full lg:w-[506px] lg:pr-6">
             {/* Main Image (radius: 12px per Section 5 & 9.3) */}
             <div className="relative aspect-4/5 w-full overflow-hidden rounded-[12px] border border-[#DADADA] bg-[#F8F8F8]">
+              {!isMainImageLoaded && (
+                <div className="absolute inset-0 z-0">
+                  <Skeleton height="100%" width="100%" borderRadius={12} className="block leading-none" />
+                </div>
+              )}
               <Image
                 src={activeImages[selectedImage] || activeImages[0]}
                 alt={product.name}
                 fill
                 priority
-                className="object-contain transition-transform duration-300 hover:scale-105"
+                onLoad={() => setIsMainImageLoaded(true)}
+                className={`object-contain transition-all duration-300 hover:scale-105 ${
+                  isMainImageLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
               />
 
               {/* Badges */}
@@ -738,11 +749,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {relatedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          {isRelatedLoading ? (
+            <ProductGridSkeleton count={4} className="grid grid-cols-2 md:grid-cols-4 gap-4" />
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {relatedProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

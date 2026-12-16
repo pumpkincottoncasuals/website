@@ -4,16 +4,22 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Search, Package, Truck, CheckCircle2, Clock, MapPin, ArrowRight } from 'lucide-react';
 import { BUSINESS_INFO } from '@/lib/business-info';
+import { TrackOrderResultSkeleton } from '@/components/common/skeletons';
 
 export default function TrackOrderPage() {
   const [orderQuery, setOrderQuery] = useState('PUM-849201');
   const [phoneQuery, setPhoneQuery] = useState('9876543210');
   const [hasSearched, setHasSearched] = useState(true);
+  const [isTracking, setIsTracking] = useState(false);
 
   const handleTrack = (e: React.FormEvent) => {
     e.preventDefault();
     if (!orderQuery.trim()) return;
+    setIsTracking(true);
     setHasSearched(true);
+    setTimeout(() => {
+      setIsTracking(false);
+    }, 450);
   };
 
   return (
@@ -73,8 +79,11 @@ export default function TrackOrderPage() {
         </div>
 
         {/* Live Result View */}
-        {hasSearched && (
-          <div className="rounded-md border border-[#DADADA] bg-white p-6 shadow-xs animate-in fade-in duration-300">
+        {isTracking ? (
+          <TrackOrderResultSkeleton />
+        ) : (
+          hasSearched && (
+            <div className="rounded-md border border-[#DADADA] bg-white p-6 shadow-xs animate-in fade-in duration-300">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#F5F5F5] pb-4 mb-6 gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -165,6 +174,7 @@ export default function TrackOrderPage() {
               </div>
             </div>
           </div>
+          )
         )}
       </div>
     </div>
