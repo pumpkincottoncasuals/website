@@ -191,28 +191,28 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-[#BDBDBD]">
               <li>
-                <Link href="/cart" className="hover:text-white hover:underline">
+                <Link href="/track-order" className="hover:text-white hover:underline">
                   Track Your Order
                 </Link>
               </li>
               <li>
-                <Link href="/shop" className="hover:text-white hover:underline">
-                  Returns & Exchange Policy
+                <Link href="/shipping-policy" className="hover:text-white hover:underline">
+                  Shipping &amp; Delivery Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/returns-policy" className="hover:text-white hover:underline">
+                  Return, Refund &amp; Cancellation
+                </Link>
+              </li>
+              <li>
+                <Link href="/payment-security" className="hover:text-white hover:underline">
+                  Payment &amp; Security Disclosure
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="hover:text-white hover:underline">
-                  Cotton Care Instructions
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-white hover:underline">
-                  Fabric Certifications
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-white hover:underline">
-                  Frequently Asked Questions
+                  Cotton Care &amp; FAQs
                 </Link>
               </li>
             </ul>
@@ -271,8 +271,30 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Legal & Policies Strip */}
+        <div className="mt-10 border-t border-[#3D3D3D] pt-5 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-[11px] text-[#BDBDBD]">
+          <Link href="/privacy-policy" className="hover:text-white hover:underline">
+            Privacy Policy
+          </Link>
+          <Link href="/terms-and-conditions" className="hover:text-white hover:underline">
+            Terms &amp; Conditions
+          </Link>
+          <Link href="/shipping-policy" className="hover:text-white hover:underline">
+            Shipping &amp; Delivery Policy
+          </Link>
+          <Link href="/returns-policy" className="hover:text-white hover:underline">
+            Return, Refund &amp; Cancellation Policy
+          </Link>
+          <Link href="/cookie-policy" className="hover:text-white hover:underline">
+            Cookie Policy &amp; Preferences
+          </Link>
+          <Link href="/payment-security" className="hover:text-white hover:underline">
+            Payment &amp; Security Disclosure
+          </Link>
+        </div>
+
         {/* Bottom Bar: Copyright & Payment icons */}
-        <div className="mt-10 border-t border-[#3D3D3D] pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#9E9E9E]">
+        <div className="mt-4 border-t border-[#3D3D3D] pt-5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#9E9E9E]">
           <p>© 2026 {BUSINESS_INFO.businessName} ({BUSINESS_INFO.brandName}). All rights reserved.</p>
           <div className="flex items-center gap-3 text-[11px]">
             <span className="rounded-xs bg-[#3D3D3D] px-2 py-1 text-white">Razorpay Secure</span>
