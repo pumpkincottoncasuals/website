@@ -24,6 +24,8 @@ export function Header() {
   const { products, isLoading: isProductsLoading } = useStoreProductsState();
   const router = useRouter();
   const {
+    user,
+    signOut,
     cartCount,
     wishlist,
     location,
@@ -240,22 +242,52 @@ export function Header() {
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F8F8F8] border border-[#DADADA]">
                 <User className="h-4 w-4 text-[#575757]" />
               </div>
-              <span className="hidden md:inline text-[12px] font-medium text-[#363636]">Account</span>
+              <span className="hidden md:inline text-[12px] font-medium text-[#363636]">
+                {user ? 'Profile' : 'Account'}
+              </span>
               <ChevronDown className="h-3 w-3 text-[#757575] hidden md:inline" />
             </button>
 
             {userDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-48 rounded-sm border border-[#DADADA] bg-white py-1 shadow-lg z-50">
+              <div className="absolute right-0 mt-2 w-52 rounded-sm border border-[#DADADA] bg-white py-1 shadow-lg z-50">
                 <div className="border-b border-[#F5F5F5] px-4 py-2">
-                  <p className="text-xs font-semibold text-[#212121]">Hello Parent! 👋</p>
-                  <p className="text-[11px] text-[#757575]">Manage your orders &amp; kids&apos; profiles</p>
+                  <p className="text-xs font-semibold text-[#212121] truncate">
+                    {user ? user.email : 'Hello Parent! 👋'}
+                  </p>
+                  <p className="text-[11px] text-[#757575]">
+                    {user ? 'Signed in' : 'Manage your orders & profile'}
+                  </p>
                 </div>
+                {user ? (
+                  <Link
+                    href="/profile"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="block px-4 py-2 text-xs text-[#575757] hover:bg-[#F8F8F8] hover:text-[#146AFF]"
+                  >
+                    My Profile &amp; Address
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="block px-4 py-2 text-xs font-semibold text-[#208833] hover:bg-[#F8F8F8]"
+                  >
+                    Sign In / Register
+                  </Link>
+                )}
+                <Link
+                  href="/orders"
+                  onClick={() => setUserDropdownOpen(false)}
+                  className="block px-4 py-2 text-xs text-[#575757] hover:bg-[#F8F8F8] hover:text-[#146AFF]"
+                >
+                  Order History
+                </Link>
                 <Link
                   href="/cart"
                   onClick={() => setUserDropdownOpen(false)}
                   className="block px-4 py-2 text-xs text-[#575757] hover:bg-[#F8F8F8] hover:text-[#146AFF]"
                 >
-                  Shopping Bag
+                  Shopping Bag ({cartCount})
                 </Link>
                 <Link
                   href="/wishlist"
@@ -263,13 +295,6 @@ export function Header() {
                   className="block px-4 py-2 text-xs text-[#575757] hover:bg-[#F8F8F8] hover:text-[#146AFF]"
                 >
                   My Wishlist ({wishlist.length})
-                </Link>
-                <Link
-                  href="/shop"
-                  onClick={() => setUserDropdownOpen(false)}
-                  className="block px-4 py-2 text-xs text-[#575757] hover:bg-[#F8F8F8] hover:text-[#146AFF]"
-                >
-                  Order History & Tracking
                 </Link>
                 <button
                   onClick={() => {
@@ -280,6 +305,18 @@ export function Header() {
                 >
                   Delivery Address ({location.pincode})
                 </button>
+                {user && (
+                  <button
+                    onClick={async () => {
+                      setUserDropdownOpen(false);
+                      await signOut();
+                      router.push('/');
+                    }}
+                    className="w-full text-left border-t border-[#F5F5F5] px-4 py-2 text-xs text-[#C62828] hover:bg-[#FFEBEE]"
+                  >
+                    Sign Out
+                  </button>
+                )}
               </div>
             )}
           </div>

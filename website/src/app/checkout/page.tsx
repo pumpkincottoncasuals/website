@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
+import { createClient } from '@/lib/supabase/client';
 import { CheckoutPageSkeleton, useInitialSkeletonDelay } from '@/components/common/skeletons';
 import { BUSINESS_INFO } from '@/lib/business-info';
 import {
@@ -66,6 +67,7 @@ function loadRazorpayScript(): Promise<boolean> {
 export default function CheckoutPage() {
   const router = useRouter();
   const {
+    user,
     cart,
     clearCart,
     cartCount,
@@ -98,6 +100,30 @@ export default function CheckoutPage() {
   const [upiId, setUpiId] = useState('priyasharma@oksbi');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMockLoading = useInitialSkeletonDelay(350);
+
+  useEffect(() => {
+    if (!user) return;
+    const supabase = createClient();
+    supabase
+      .from('profiles')
+      .select('full_name, mobile, pincode, house_no, street, landmark, city, state, address_type')
+      .eq('id', user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) return;
+        setFormData((prev) => ({
+          fullName: data.full_name || prev.fullName,
+          mobile: data.mobile || prev.mobile,
+          pincode: data.pincode || prev.pincode,
+          houseNo: data.house_no || prev.houseNo,
+          street: data.street || prev.street,
+          landmark: data.landmark || prev.landmark,
+          city: data.city || prev.city,
+          state: data.state || prev.state,
+          addressType: data.address_type || prev.addressType,
+        }));
+      });
+  }, [user]);
 
   const finalDeliveryFee = deliverySpeed === 'express' ? deliveryFee + 99 : deliveryFee;
   const finalTotal = Math.max(0, totalPayable + (deliverySpeed === 'express' ? 99 : 0));

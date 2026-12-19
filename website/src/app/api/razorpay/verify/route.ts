@@ -5,6 +5,7 @@ import {
   validateOrderBody,
 } from '@/lib/orders/create-order';
 import { verifyRazorpayPaymentSignature } from '@/lib/razorpay/client';
+import { createClient } from '@/lib/supabase/server';
 
 interface VerifyRequestBody {
   orderPayload: Partial<OrderRequestBody>;
@@ -41,10 +42,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: validation.error }, { status: validation.status });
   }
 
-  const result = await createOrderAndDeductStock(validation.data, {
-    razorpayOrderId: razorpay_order_id,
-    razorpayPaymentId: razorpay_payment_id,
-  });
+  let userId: string | null = null;
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    userId = user?.id ?? null;
+  } catch {
+    userId = null;
+  }
+
+  const result = await createOrderAndDeductStock(
+    validation.data,
+    {
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+    },
+    userId
+  );
 
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });

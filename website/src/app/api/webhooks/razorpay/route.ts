@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 import { verifyRazorpayWebhookSignature } from '@/lib/razorpay/client';
+
+function getServiceSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return null;
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 interface RazorpayWebhookPayload {
   event?: string;
@@ -42,21 +52,42 @@ export async function POST(request: NextRequest) {
   const event = eventPayload.event;
   const paymentEntity = eventPayload.payload?.payment?.entity;
   const orderEntity = eventPayload.payload?.order?.entity;
+  const rzpOrderId = paymentEntity?.order_id ?? orderEntity?.id;
+  const supabase = getServiceSupabase();
 
   switch (event) {
     case 'payment.captured':
     case 'order.paid':
+      if (supabase && rzpOrderId) {
+        await supabase
+          .from('orders')
+          .update({
+            payment_status: 'paid',
+            razorpay_payment_id: paymentEntity?.id ?? null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('razorpay_order_id', rzpOrderId);
+      }
       console.info('[Razorpay Webhook] Payment confirmed', {
         event,
         paymentId: paymentEntity?.id,
-        orderId: paymentEntity?.order_id ?? orderEntity?.id,
+        orderId: rzpOrderId,
         amount: paymentEntity?.amount,
       });
       break;
     case 'payment.failed':
+      if (supabase && rzpOrderId) {
+        await supabase
+          .from('orders')
+          .update({
+            payment_status: 'failed',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('razorpay_order_id', rzpOrderId);
+      }
       console.warn('[Razorpay Webhook] Payment failed', {
         paymentId: paymentEntity?.id,
-        orderId: paymentEntity?.order_id,
+        orderId: rzpOrderId,
       });
       break;
     default:

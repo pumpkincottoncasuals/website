@@ -1,8 +1,10 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { Product, CartItem, WishlistItem, Coupon } from '@/types';
 import { AVAILABLE_COUPONS } from '@/data/products';
+import { createClient } from '@/lib/supabase/client';
 
 interface LocationInfo {
   pincode: string;
@@ -12,6 +14,9 @@ interface LocationInfo {
 }
 
 interface StoreContextType {
+  user: User | null;
+  isAuthLoading: boolean;
+  signOut: () => Promise<void>;
   cart: CartItem[];
   wishlist: WishlistItem[];
   addToCart: (product: Product, size: string, color?: string, quantity?: number) => void;
@@ -112,6 +117,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return null;
   });
 
+  const [user, setUser] = useState<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const syncedUserRef = useRef<string | null>(null);
+
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
@@ -122,6 +131,133 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     () => true,
     () => false
   );
+
+  // Sync Supabase auth state & hydrate cart/wishlist from Supabase tables
+  useEffect(() => {
+    const supabase = createClient();
+
+    const syncUserStore = async (activeUser: User | null) => {
+      if (!activeUser) {
+        syncedUserRef.current = null;
+        return;
+      }
+      if (syncedUserRef.current === activeUser.id) return;
+      syncedUserRef.current = activeUser.id;
+
+      // Merge any guest cart items into Supabase cart_items
+      const guestCart = (() => {
+        try {
+          const raw = localStorage.getItem('pumkin_cart');
+          return raw ? (JSON.parse(raw) as CartItem[]) : [];
+        } catch {
+          return [];
+        }
+      })();
+
+      if (guestCart.length > 0) {
+        await supabase.from('cart_items').upsert(
+          guestCart.map((item) => ({
+            user_id: activeUser.id,
+            product_id: item.product.id,
+            product_sku: item.product.sku,
+            selected_size: item.selectedSize,
+            selected_color: item.selectedColor || item.product.colors[0]?.name || 'Standard',
+            quantity: item.quantity,
+            product_snapshot: item.product,
+          })),
+          { onConflict: 'user_id,product_id,selected_size,selected_color' }
+        );
+      }
+
+      // Merge any guest wishlist items into Supabase wishlist_items
+      const guestWishlist = (() => {
+        try {
+          const raw = localStorage.getItem('pumkin_wishlist');
+          return raw ? (JSON.parse(raw) as WishlistItem[]) : [];
+        } catch {
+          return [];
+        }
+      })();
+
+      if (guestWishlist.length > 0) {
+        await supabase.from('wishlist_items').upsert(
+          guestWishlist.map((item) => ({
+            user_id: activeUser.id,
+            product_id: item.product.id,
+            product_sku: item.product.sku,
+            product_snapshot: item.product,
+          })),
+          { onConflict: 'user_id,product_id' }
+        );
+      }
+
+      const [cartRes, wishlistRes] = await Promise.all([
+        supabase
+          .from('cart_items')
+          .select('product_snapshot, selected_size, selected_color, quantity')
+          .eq('user_id', activeUser.id)
+          .order('created_at', { ascending: true }),
+        supabase
+          .from('wishlist_items')
+          .select('product_snapshot, added_at')
+          .eq('user_id', activeUser.id)
+          .order('added_at', { ascending: false }),
+      ]);
+
+      if (!cartRes.error && cartRes.data) {
+        setCart(
+          cartRes.data.map((row) => ({
+            product: row.product_snapshot as Product,
+            selectedSize: row.selected_size,
+            selectedColor: row.selected_color || undefined,
+            quantity: row.quantity,
+          }))
+        );
+      }
+
+      if (!wishlistRes.error && wishlistRes.data) {
+        setWishlist(
+          wishlistRes.data.map((row) => ({
+            product: row.product_snapshot as Product,
+            addedAt: row.added_at,
+          }))
+        );
+      }
+    };
+
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user ?? null);
+      setIsAuthLoading(false);
+      syncUserStore(data.user ?? null);
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      setIsAuthLoading(false);
+      syncUserStore(nextUser);
+    });
+
+    return () => {
+      subscription.subscription.unsubscribe();
+    };
+  }, []);
+
+  const signOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    syncedUserRef.current = null;
+    setUser(null);
+    setCart([]);
+    setWishlist([]);
+    try {
+      localStorage.removeItem('pumkin_cart');
+      localStorage.removeItem('pumkin_wishlist');
+    } catch (e) {
+      console.error(e);
+    }
+    showToast('Signed out successfully');
+  };
 
   // Save changes to localStorage
   useEffect(() => {
@@ -173,19 +309,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           (item.selectedColor || '') === resolvedColor
       );
 
+      let nextQty = quantity;
+      let nextCart: CartItem[];
+
       if (existingIndex > -1) {
         const updated = [...prevCart];
         const maxStock =
           typeof product.stockQuantity === 'number' && product.stockQuantity > 0
             ? product.stockQuantity
             : Infinity;
+        nextQty = Math.min(maxStock, updated[existingIndex].quantity + quantity);
         updated[existingIndex] = {
           ...updated[existingIndex],
-          quantity: Math.min(maxStock, updated[existingIndex].quantity + quantity),
+          quantity: nextQty,
         };
-        return updated;
+        nextCart = updated;
       } else {
-        return [
+        nextCart = [
           ...prevCart,
           {
             product,
@@ -195,6 +335,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           },
         ];
       }
+
+      if (user) {
+        const supabase = createClient();
+        void supabase.from('cart_items').upsert(
+          {
+            user_id: user.id,
+            product_id: product.id,
+            product_sku: product.sku,
+            selected_size: size,
+            selected_color: resolvedColor,
+            quantity: nextQty,
+            product_snapshot: product,
+          },
+          { onConflict: 'user_id,product_id,selected_size,selected_color' }
+        );
+      }
+
+      return nextCart;
     });
 
     showToast(`Added "${product.name.slice(0, 30)}..." (${resolvedColor} • ${size}) to bag!`);
@@ -212,6 +370,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           : item
       )
     );
+    if (user) {
+      const supabase = createClient();
+      void supabase
+        .from('cart_items')
+        .update({ quantity, updated_at: new Date().toISOString() })
+        .eq('user_id', user.id)
+        .eq('product_id', productId)
+        .eq('selected_size', size);
+    }
   };
 
   const removeFromCart = (productId: string, size: string) => {
@@ -220,12 +387,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         (item) => !(item.product.id === productId && item.selectedSize === size)
       )
     );
+    if (user) {
+      const supabase = createClient();
+      void supabase
+        .from('cart_items')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('product_id', productId)
+        .eq('selected_size', size);
+    }
     showToast('Item removed from your bag');
   };
 
   const clearCart = () => {
     setCart([]);
     setAppliedCoupon(null);
+    if (user) {
+      const supabase = createClient();
+      void supabase.from('cart_items').delete().eq('user_id', user.id);
+    }
     try {
       localStorage.removeItem('pumkin_cart');
       localStorage.removeItem('pumkin_coupon');
@@ -238,13 +418,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const exists = wishlist.some((item) => item.product.id === product.id);
     if (exists) {
       setWishlist((prev) => prev.filter((item) => item.product.id !== product.id));
+      if (user) {
+        const supabase = createClient();
+        void supabase
+          .from('wishlist_items')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('product_id', product.id);
+      }
       showToast('Removed from your Wishlist');
       return false;
     } else {
+      const addedAt = new Date().toISOString();
       setWishlist((prev) => [
         ...prev,
-        { product, addedAt: 'recently' },
+        { product, addedAt },
       ]);
+      if (user) {
+        const supabase = createClient();
+        void supabase.from('wishlist_items').upsert(
+          {
+            user_id: user.id,
+            product_id: product.id,
+            product_sku: product.sku,
+            product_snapshot: product,
+            added_at: addedAt,
+          },
+          { onConflict: 'user_id,product_id' }
+        );
+      }
       showToast('Saved to your Wishlist ❤️');
       return true;
     }
@@ -320,6 +522,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
+        user,
+        isAuthLoading,
+        signOut,
         cart,
         wishlist,
         addToCart,

@@ -152,7 +152,8 @@ export async function checkOrderStock(
  */
 export async function createOrderAndDeductStock(
   body: OrderRequestBody,
-  razorpayPayment?: RazorpayPaymentMetadata
+  razorpayPayment?: RazorpayPaymentMetadata,
+  userId?: string | null
 ) {
   const supabase = getServiceSupabase();
   const deducted: { sku: string; quantity: number; previousStock: number }[] = [];
@@ -201,17 +202,20 @@ export async function createOrderAndDeductStock(
   }
 
   const orderId = `PUM-${Math.floor(100000 + Math.random() * 900000)}`;
+  const normalizedItems = body.items.map((item) => ({
+    ...item,
+    sku: item.sku.trim().toUpperCase(),
+  }));
+
   const order = {
     orderId,
     createdAt: new Date().toISOString(),
     customer: body.customer,
-    items: body.items.map((item) => ({
-      ...item,
-      sku: item.sku.trim().toUpperCase(),
-    })),
+    items: normalizedItems,
     deliverySpeed: body.deliverySpeed,
     paymentMethod: body.paymentMethod,
     paymentStatus: razorpayPayment ? 'paid' : 'cod_pending',
+    orderStatus: 'confirmed',
     razorpayOrderId: razorpayPayment?.razorpayOrderId ?? null,
     razorpayPaymentId: razorpayPayment?.razorpayPaymentId ?? null,
     couponCode: body.couponCode || null,
@@ -220,6 +224,30 @@ export async function createOrderAndDeductStock(
     deliveryFee: body.deliveryFee,
     total: body.total,
   };
+
+  if (supabase) {
+    const { error: insertError } = await supabase.from('orders').insert({
+      order_number: orderId,
+      user_id: userId ?? null,
+      customer: body.customer,
+      items: normalizedItems,
+      delivery_speed: body.deliverySpeed,
+      payment_method: body.paymentMethod,
+      payment_status: order.paymentStatus,
+      order_status: order.orderStatus,
+      razorpay_order_id: order.razorpayOrderId,
+      razorpay_payment_id: order.razorpayPaymentId,
+      coupon_code: order.couponCode,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      delivery_fee: order.deliveryFee,
+      total: order.total,
+    });
+
+    if (insertError) {
+      console.error('[Orders] Failed to persist order to Supabase:', insertError.message);
+    }
+  }
 
   return { ok: true as const, data: order };
 }
