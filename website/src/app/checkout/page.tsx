@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/store-context';
 import { CheckoutPageSkeleton, useInitialSkeletonDelay } from '@/components/common/skeletons';
+import { BUSINESS_INFO } from '@/lib/business-info';
 import {
   ShieldCheck,
   CreditCard,
@@ -14,6 +15,53 @@ import {
   ArrowRight,
   Lock,
 } from 'lucide-react';
+
+interface RazorpaySuccessResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayFailedResponse {
+  error?: {
+    description?: string;
+    reason?: string;
+  };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: 'payment.failed', handler: (response: RazorpayFailedResponse) => void) => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+    if (existing) {
+      existing.addEventListener('load', () => resolve(true), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -54,6 +102,14 @@ export default function CheckoutPage() {
   const finalDeliveryFee = deliverySpeed === 'express' ? deliveryFee + 99 : deliveryFee;
   const finalTotal = Math.max(0, totalPayable + (deliverySpeed === 'express' ? 99 : 0));
 
+  const finalizeOrderSuccess = (order: { orderId: string; total: number }) => {
+    localStorage.setItem('last_order_id', order.orderId);
+    localStorage.setItem('last_order_amount', String(order.total));
+    localStorage.setItem('last_order_details', JSON.stringify(order));
+    clearCart();
+    router.push(`/order-success?orderId=${encodeURIComponent(order.orderId)}`);
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName || !formData.mobile || !formData.houseNo || !formData.pincode) {
@@ -61,46 +117,121 @@ export default function CheckoutPage() {
       return;
     }
 
+    const orderPayload = {
+      customer: formData,
+      items: cart.map((item) => ({
+        sku: item.product.sku,
+        name: item.product.name,
+        color: item.selectedColor || item.product.colors[0]?.name || 'Standard',
+        size: item.selectedSize,
+        quantity: item.quantity,
+        price: item.product.price,
+        originalPrice: item.product.originalPrice,
+        image: item.product.images[0],
+      })),
+      deliverySpeed,
+      paymentMethod,
+      couponCode: appliedCoupon?.code || null,
+      subtotal: cartOriginalTotal,
+      discount: cartDiscount + couponDiscount,
+      deliveryFee: finalDeliveryFee,
+      total: finalTotal,
+    };
+
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer: formData,
-          items: cart.map((item) => ({
-            sku: item.product.sku,
-            name: item.product.name,
-            color: item.selectedColor || item.product.colors[0]?.name || 'Standard',
-            size: item.selectedSize,
-            quantity: item.quantity,
-            price: item.product.price,
-            originalPrice: item.product.originalPrice,
-            image: item.product.images[0],
-          })),
-          deliverySpeed,
-          paymentMethod,
-          couponCode: appliedCoupon?.code || null,
-          subtotal: cartOriginalTotal,
-          discount: cartDiscount + couponDiscount,
-          deliveryFee: finalDeliveryFee,
-          total: finalTotal,
-        }),
-      });
+      if (paymentMethod === 'cod') {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload),
+        });
 
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || 'Unable to place order. Check stock availability.');
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Unable to place order. Check stock availability.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        finalizeOrderSuccess(data.order);
+        return;
+      }
+
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded || !window.Razorpay) {
+        showToast('Unable to load Razorpay Checkout. Please check your connection.');
         setIsSubmitting(false);
         return;
       }
 
-      const order = data.order;
-      localStorage.setItem('last_order_id', order.orderId);
-      localStorage.setItem('last_order_amount', String(order.total));
-      localStorage.setItem('last_order_details', JSON.stringify(order));
-      clearCart();
-      router.push(`/order-success?orderId=${encodeURIComponent(order.orderId)}`);
+      const createRes = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderPayload),
+      });
+
+      const createData = await createRes.json();
+      if (!createRes.ok) {
+        showToast(createData.error || 'Unable to initiate payment. Please try again.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: createData.keyId,
+        amount: createData.amount,
+        currency: createData.currency,
+        name: BUSINESS_INFO.brandName,
+        description: `Order Payment (${cartCount} item${cartCount > 1 ? 's' : ''})`,
+        order_id: createData.razorpayOrderId,
+        prefill: {
+          name: formData.fullName,
+          contact: formData.mobile,
+        },
+        theme: {
+          color: '#6FC341',
+        },
+        handler: async (response: RazorpaySuccessResponse) => {
+          try {
+            const verifyRes = await fetch('/api/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderPayload,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok) {
+              showToast(verifyData.error || 'Payment verification failed.');
+              setIsSubmitting(false);
+              return;
+            }
+
+            finalizeOrderSuccess(verifyData.order);
+          } catch {
+            showToast('Network error while verifying payment. Please contact support.');
+            setIsSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsSubmitting(false);
+            showToast('Payment cancelled. Your bag is still saved.');
+          },
+        },
+      });
+
+      rzp.on('payment.failed', (failure) => {
+        setIsSubmitting(false);
+        showToast(failure.error?.description || 'Payment failed. Please try again.');
+      });
+
+      rzp.open();
     } catch {
       showToast('Network error while placing order. Please try again.');
       setIsSubmitting(false);
