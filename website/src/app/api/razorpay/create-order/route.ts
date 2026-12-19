@@ -67,8 +67,18 @@ export async function POST(request: NextRequest) {
       keyId: getRazorpayKeyId(),
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : 'Failed to create Razorpay order.';
+    console.error('[Razorpay create-order] Error:', error);
+    let message = 'Failed to create Razorpay order.';
+    if (error instanceof Error) {
+      message = error.message;
+    } else if (
+      typeof error === 'object' &&
+      error !== null &&
+      'error' in error &&
+      typeof (error as { error?: { description?: string } }).error?.description === 'string'
+    ) {
+      message = (error as { error: { description: string } }).error.description;
+    }
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
