@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  checkOrderStock,
   OrderRequestBody,
+  prepareOrderForPayment,
   validateOrderBody,
 } from '@/lib/orders/create-order';
 import { getRazorpayClient, getRazorpayKeyId } from '@/lib/razorpay/client';
@@ -16,6 +16,7 @@ export async function POST(request: NextRequest) {
       { status: 401 }
     );
   }
+
   let rawBody: Partial<OrderRequestBody>;
   try {
     rawBody = await request.json();
@@ -29,21 +30,22 @@ export async function POST(request: NextRequest) {
   }
 
   const body = validation.data;
-  if (!Number.isFinite(body.total) || body.total <= 0) {
+  const prepared = await prepareOrderForPayment(body);
+  if (!prepared.ok) {
+    return NextResponse.json({ error: prepared.error }, { status: prepared.status });
+  }
+
+  const serverTotal = prepared.data.total;
+  if (!Number.isFinite(serverTotal) || serverTotal <= 0) {
     return NextResponse.json(
       { error: 'Order total must be greater than zero for online payment.' },
       { status: 400 }
     );
   }
 
-  const stockCheck = await checkOrderStock(body.items);
-  if (!stockCheck.ok) {
-    return NextResponse.json({ error: stockCheck.error }, { status: stockCheck.status });
-  }
-
   try {
     const razorpay = getRazorpayClient();
-    const amountInPaise = Math.round(body.total * 100);
+    const amountInPaise = Math.round(serverTotal * 100);
     const receipt = `pum_${Date.now()}`;
 
     const rzpOrder = await razorpay.orders.create({
@@ -51,6 +53,7 @@ export async function POST(request: NextRequest) {
       currency: 'INR',
       receipt,
       notes: {
+        userId: user.id,
         customerName: body.customer.fullName,
         customerMobile: body.customer.mobile,
         paymentMethod: body.paymentMethod,
@@ -69,4 +72,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { AVAILABLE_COUPONS } from '@/data/products';
 
 export interface OrderItemInput {
   sku: string;
@@ -6,8 +7,8 @@ export interface OrderItemInput {
   color: string;
   size: string;
   quantity: number;
-  price: number;
-  originalPrice: number;
+  price?: number;
+  originalPrice?: number;
   image?: string;
 }
 
@@ -27,15 +28,16 @@ export interface OrderRequestBody {
   deliverySpeed: 'standard' | 'express';
   paymentMethod: 'upi' | 'card' | 'cod' | 'netbanking';
   couponCode?: string | null;
-  subtotal: number;
-  discount: number;
-  deliveryFee: number;
-  total: number;
+  subtotal?: number;
+  discount?: number;
+  deliveryFee?: number;
+  total?: number;
 }
 
 export interface RazorpayPaymentMetadata {
   razorpayOrderId: string;
   razorpayPaymentId: string;
+  paidAmountPaise?: number;
 }
 
 interface ProductStockRow {
@@ -46,6 +48,17 @@ interface ProductStockRow {
   size: string;
   stock_quantity: number;
   status: string;
+  mrp: number;
+  selling_price: number;
+}
+
+export interface ComputedOrderPricing {
+  items: Array<OrderItemInput & { price: number; originalPrice: number }>;
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  total: number;
+  couponCode: string | null;
 }
 
 type OrderServiceResult<T> =
@@ -89,7 +102,7 @@ async function fetchAndValidateStock(
 
   const { data: dbRows, error: fetchError } = await supabase
     .from('products')
-    .select('id, sku, title, color, size, stock_quantity, status')
+    .select('id, sku, title, color, size, stock_quantity, status, mrp, selling_price')
     .in('sku', skus);
 
   if (fetchError) {
@@ -133,22 +146,104 @@ async function fetchAndValidateStock(
   return { ok: true, data: rowBySku };
 }
 
-/**
- * Pre-checks stock availability without deducting inventory (used before opening Razorpay).
- */
-export async function checkOrderStock(
-  items: OrderItemInput[]
-): Promise<OrderServiceResult<true>> {
-  const supabase = getServiceSupabase();
-  if (!supabase) return { ok: true, data: true };
+function computeServerPricing(
+  body: OrderRequestBody,
+  rowBySku: Map<string, ProductStockRow>
+): OrderServiceResult<ComputedOrderPricing> {
+  let cartOriginalTotal = 0;
+  let cartSubtotal = 0;
+  const pricedItems: Array<OrderItemInput & { price: number; originalPrice: number }> = [];
 
-  const stockCheck = await fetchAndValidateStock(supabase, items);
-  if (!stockCheck.ok) return stockCheck;
-  return { ok: true, data: true };
+  for (const item of body.items) {
+    const normalizedSku = item.sku.trim().toLowerCase();
+    const dbRow = rowBySku.get(normalizedSku);
+
+    let unitPrice: number;
+    let unitOriginalPrice: number;
+
+    if (dbRow) {
+      unitPrice = Number(dbRow.selling_price);
+      unitOriginalPrice = Number(dbRow.mrp);
+    } else if (typeof item.price === 'number' && item.price > 0) {
+      unitPrice = item.price;
+      unitOriginalPrice =
+        typeof item.originalPrice === 'number' && item.originalPrice >= item.price
+          ? item.originalPrice
+          : item.price;
+    } else {
+      return {
+        ok: false,
+        status: 400,
+        error: `Product not found for SKU "${item.sku}".`,
+      };
+    }
+
+    cartOriginalTotal += unitOriginalPrice * item.quantity;
+    cartSubtotal += unitPrice * item.quantity;
+
+    pricedItems.push({
+      ...item,
+      sku: item.sku.trim().toUpperCase(),
+      price: unitPrice,
+      originalPrice: unitOriginalPrice,
+    });
+  }
+
+  const cartDiscount = Math.max(0, cartOriginalTotal - cartSubtotal);
+
+  let couponDiscount = 0;
+  let appliedCouponCode: string | null = null;
+  if (body.couponCode) {
+    const cleanCode = body.couponCode.trim().toUpperCase();
+    const coupon = AVAILABLE_COUPONS.find((c) => c.code === cleanCode);
+    if (coupon && cartSubtotal >= coupon.minOrderValue) {
+      appliedCouponCode = coupon.code;
+      couponDiscount =
+        coupon.discountType === 'percentage'
+          ? Math.round((cartSubtotal * coupon.discountValue) / 100)
+          : coupon.discountValue;
+    }
+  }
+
+  const baseDeliveryFee = cartSubtotal > 499 || cartSubtotal === 0 ? 0 : 49;
+  const deliveryFee =
+    body.deliverySpeed === 'express' ? baseDeliveryFee + 99 : baseDeliveryFee;
+  const total = Math.max(0, cartSubtotal - couponDiscount + deliveryFee);
+
+  return {
+    ok: true,
+    data: {
+      items: pricedItems,
+      subtotal: cartOriginalTotal,
+      discount: cartDiscount + couponDiscount,
+      deliveryFee,
+      total,
+      couponCode: appliedCouponCode,
+    },
+  };
 }
 
 /**
- * Validates stock, atomically deducts inventory per SKU, and builds the order receipt.
+ * Validates stock and computes authoritative server-side pricing before creating a Razorpay order.
+ */
+export async function prepareOrderForPayment(
+  body: OrderRequestBody
+): Promise<OrderServiceResult<ComputedOrderPricing>> {
+  const supabase = getServiceSupabase();
+  let rowBySku = new Map<string, ProductStockRow>();
+
+  if (supabase) {
+    const stockCheck = await fetchAndValidateStock(supabase, body.items);
+    if (!stockCheck.ok) return stockCheck;
+    rowBySku = stockCheck.data;
+  }
+
+  return computeServerPricing(body, rowBySku);
+}
+
+/**
+ * Validates stock, computes server-side pricing, atomically deducts inventory per SKU,
+ * and persists the order to Supabase.
  */
 export async function createOrderAndDeductStock(
   body: OrderRequestBody,
@@ -157,13 +252,30 @@ export async function createOrderAndDeductStock(
 ) {
   const supabase = getServiceSupabase();
   const deducted: { sku: string; quantity: number; previousStock: number }[] = [];
+  let rowBySku = new Map<string, ProductStockRow>();
 
   if (supabase) {
     const stockCheck = await fetchAndValidateStock(supabase, body.items);
     if (!stockCheck.ok) return stockCheck;
+    rowBySku = stockCheck.data;
+  }
 
-    const rowBySku = stockCheck.data;
+  const pricingResult = computeServerPricing(body, rowBySku);
+  if (!pricingResult.ok) return pricingResult;
+  const pricing = pricingResult.data;
 
+  if (
+    razorpayPayment?.paidAmountPaise !== undefined &&
+    razorpayPayment.paidAmountPaise !== Math.round(pricing.total * 100)
+  ) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: 'Paid amount does not match calculated order total.',
+    };
+  }
+
+  if (supabase) {
     for (const item of body.items) {
       const normalizedSku = item.sku.trim().toLowerCase();
       const row = rowBySku.get(normalizedSku);
@@ -202,27 +314,22 @@ export async function createOrderAndDeductStock(
   }
 
   const orderId = `PUM-${Math.floor(100000 + Math.random() * 900000)}`;
-  const normalizedItems = body.items.map((item) => ({
-    ...item,
-    sku: item.sku.trim().toUpperCase(),
-  }));
-
   const order = {
     orderId,
     createdAt: new Date().toISOString(),
     customer: body.customer,
-    items: normalizedItems,
+    items: pricing.items,
     deliverySpeed: body.deliverySpeed,
     paymentMethod: body.paymentMethod,
     paymentStatus: razorpayPayment ? 'paid' : 'cod_pending',
     orderStatus: 'confirmed',
     razorpayOrderId: razorpayPayment?.razorpayOrderId ?? null,
     razorpayPaymentId: razorpayPayment?.razorpayPaymentId ?? null,
-    couponCode: body.couponCode || null,
-    subtotal: body.subtotal,
-    discount: body.discount,
-    deliveryFee: body.deliveryFee,
-    total: body.total,
+    couponCode: pricing.couponCode,
+    subtotal: pricing.subtotal,
+    discount: pricing.discount,
+    deliveryFee: pricing.deliveryFee,
+    total: pricing.total,
   };
 
   if (supabase) {
@@ -230,7 +337,7 @@ export async function createOrderAndDeductStock(
       order_number: orderId,
       user_id: userId ?? null,
       customer: body.customer,
-      items: normalizedItems,
+      items: pricing.items,
       delivery_speed: body.deliverySpeed,
       payment_method: body.paymentMethod,
       payment_status: order.paymentStatus,
@@ -251,4 +358,3 @@ export async function createOrderAndDeductStock(
 
   return { ok: true as const, data: order };
 }
-

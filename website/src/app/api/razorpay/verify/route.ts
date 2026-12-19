@@ -4,7 +4,7 @@ import {
   OrderRequestBody,
   validateOrderBody,
 } from '@/lib/orders/create-order';
-import { verifyRazorpayPaymentSignature } from '@/lib/razorpay/client';
+import { getRazorpayClient, verifyRazorpayPaymentSignature } from '@/lib/razorpay/client';
 import { createClient } from '@/lib/supabase/server';
 
 interface VerifyRequestBody {
@@ -51,11 +51,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const razorpay = getRazorpayClient();
+  const rzpOrder = await razorpay.orders.fetch(razorpay_order_id);
+  const paidAmountPaise = Number(rzpOrder.amount);
+
   const result = await createOrderAndDeductStock(
     validation.data,
     {
       razorpayOrderId: razorpay_order_id,
       razorpayPaymentId: razorpay_payment_id,
+      paidAmountPaise,
     },
     user.id
   );
