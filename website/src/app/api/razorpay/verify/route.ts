@@ -42,33 +42,49 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: validation.error }, { status: validation.status });
   }
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: 'Please sign in to place an order.' },
-      { status: 401 }
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Please sign in to place an order.' },
+        { status: 401 }
+      );
+    }
+
+    const razorpay = getRazorpayClient();
+    const rzpOrder = await razorpay.orders.fetch(razorpay_order_id);
+    const paidAmountPaise = Number(rzpOrder.amount);
+
+    const result = await createOrderAndDeductStock(
+      validation.data,
+      {
+        razorpayOrderId: razorpay_order_id,
+        razorpayPaymentId: razorpay_payment_id,
+        paidAmountPaise,
+      },
+      user.id
     );
+
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+
+    return NextResponse.json({ order: result.data }, { status: 201 });
+  } catch (error) {
+    console.error('[Razorpay verify] Error:', error);
+    let message = 'Failed to verify payment.';
+    if (error instanceof Error) {
+      message = error.message;
+    } else if (
+      typeof error === 'object' &&
+      error !== null &&
+      'error' in error &&
+      typeof (error as { error?: { description?: string } }).error?.description === 'string'
+    ) {
+      message = (error as { error: { description: string } }).error.description;
+    }
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  const razorpay = getRazorpayClient();
-  const rzpOrder = await razorpay.orders.fetch(razorpay_order_id);
-  const paidAmountPaise = Number(rzpOrder.amount);
-
-  const result = await createOrderAndDeductStock(
-    validation.data,
-    {
-      razorpayOrderId: razorpay_order_id,
-      razorpayPaymentId: razorpay_payment_id,
-      paidAmountPaise,
-    },
-    user.id
-  );
-
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: result.status });
-  }
-
-  return NextResponse.json({ order: result.data }, { status: 201 });
 }
 

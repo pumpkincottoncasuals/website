@@ -224,27 +224,47 @@ export default function CheckoutPage() {
           color: '#6FC341',
         },
         handler: async (response: RazorpaySuccessResponse) => {
-          try {
-            const verifyRes = await fetch('/api/razorpay/verify', {
+          const verifyBody = JSON.stringify({
+            orderPayload,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+
+          const postVerify = () =>
+            fetch('/api/razorpay/verify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                orderPayload,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              }),
+              body: verifyBody,
             });
 
-            const verifyData = await verifyRes.json();
-            if (!verifyRes.ok) {
+          try {
+            let verifyRes: Response;
+            try {
+              verifyRes = await postVerify();
+            } catch {
+              // Retry once on transient browser network hiccup (e.g. ERR_NETWORK_CHANGED)
+              await new Promise((r) => setTimeout(r, 800));
+              verifyRes = await postVerify();
+            }
+
+            const rawText = await verifyRes.text();
+            let verifyData: { order?: { orderId: string; total: number }; error?: string } = {};
+            try {
+              verifyData = rawText ? JSON.parse(rawText) : {};
+            } catch {
+              verifyData = { error: `Server returned status ${verifyRes.status}` };
+            }
+
+            if (!verifyRes.ok || !verifyData.order) {
               showToast(verifyData.error || 'Payment verification failed.');
               setIsSubmitting(false);
               return;
             }
 
             finalizeOrderSuccess(verifyData.order);
-          } catch {
+          } catch (err) {
+            console.error('[Checkout verify] Network error:', err);
             showToast('Network error while verifying payment. Please contact support.');
             setIsSubmitting(false);
           }
