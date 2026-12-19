@@ -124,6 +124,40 @@ export default function ContactPage() {
             <ContactForm />
           </div>
         </div>
+
+        {/* Google Maps Location */}
+        <div className="mt-8 rounded-md border border-[#DADADA] bg-white overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DADADA] bg-[#FAF8F5] px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#FF7043] shrink-0" />
+              <div>
+                <h2 className="text-sm font-bold text-[#212121]">Visit Us</h2>
+                <p className="text-xs text-[#575757]">
+                  {BUSINESS_INFO.businessName} — {BUSINESS_INFO.address}
+                </p>
+              </div>
+            </div>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS_INFO.address)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#146AFF] hover:underline"
+            >
+              <span>Open in Google Maps</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <div className="w-full h-72 sm:h-80 bg-[#F8F9FA]">
+            <iframe
+              title={`${BUSINESS_INFO.businessName} Location Map`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(BUSINESS_INFO.address)}&output=embed`}
+              className="h-full w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
