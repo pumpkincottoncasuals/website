@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -232,21 +233,38 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
       {/* Top Navbar */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <Image
-              src="/logo.png"
-              alt="PUMPKIN Logo"
-              width={36}
-              height={36}
-              priority
-              className="h-9 w-9 shrink-0 rounded-lg object-contain"
-            />
-            <div>
-              <h1 className="text-base font-bold text-slate-900">
-                PUMPKIN
-              </h1>
-              <p className="text-xs text-slate-500">Shri Bhagwati Textiles • Inventory Admin Panel</p>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2.5">
+              <Image
+                src="/logo.png"
+                alt="PUMPKIN Logo"
+                width={36}
+                height={36}
+                priority
+                className="h-9 w-9 shrink-0 rounded-lg object-contain"
+              />
+              <div>
+                <h1 className="text-base font-bold text-slate-900">
+                  PUMPKIN
+                </h1>
+                <p className="text-xs text-slate-500">Shri Bhagwati Textiles • Admin Panel</p>
+              </div>
             </div>
+
+            <nav className="hidden sm:flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+              <Link
+                href="/admin/inventory"
+                className="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-2xs"
+              >
+                Inventory
+              </Link>
+              <Link
+                href="/admin/orders"
+                className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+              >
+                Orders
+              </Link>
+            </nav>
           </div>
 
           <div className="flex items-center gap-3">
