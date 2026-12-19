@@ -634,9 +634,20 @@ export function ProductFormModal({
           )}
 
           {loadingGroup && (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-              <Loader2 className="h-4 w-4 animate-spin text-[#6FC341]" />
-              <span>Loading all Color × Size variants for this product...</span>
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="flex items-center gap-2 text-xs text-slate-600">
+                <Loader2 className="h-4 w-4 animate-spin text-[#6FC341]" />
+                <span>Loading all Color × Size variants for this product...</span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="admin-skeleton h-9 w-full rounded-lg" />
+                <div className="admin-skeleton h-9 w-full rounded-lg" />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="admin-skeleton h-8 w-full rounded-lg" />
+                <div className="admin-skeleton h-8 w-full rounded-lg" />
+                <div className="admin-skeleton h-8 w-full rounded-lg" />
+              </div>
             </div>
           )}
 

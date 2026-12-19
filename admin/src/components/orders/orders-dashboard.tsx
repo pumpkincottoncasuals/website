@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { OrdersListSkeleton } from '@/components/common/skeletons';
 import {
   Search,
   LogOut,
@@ -94,6 +95,7 @@ export function OrdersDashboard({ userEmail }: OrdersDashboardProps) {
     let cancelled = false;
 
     async function load() {
+      setLoading(true);
       setError(null);
       try {
         const params = new URLSearchParams();
@@ -284,10 +286,7 @@ export function OrdersDashboard({ userEmail }: OrdersDashboardProps) {
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-sm text-slate-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#6FC341]" />
-            Loading orders...
-          </div>
+          <OrdersListSkeleton count={4} />
         ) : orders.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white py-16 text-center">
             <Package className="mx-auto mb-3 h-10 w-10 text-slate-300" />

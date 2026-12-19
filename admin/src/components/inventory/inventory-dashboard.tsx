@@ -14,6 +14,7 @@ import {
   ProductStatus,
 } from '@/types/product';
 import { ProductFormModal } from '@/components/inventory/product-form-modal';
+import { InventoryTableRowsSkeleton } from '@/components/common/skeletons';
 import { parseSizes } from '@/lib/validation';
 import {
   Plus,
@@ -87,6 +88,7 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
     let cancelled = false;
 
     async function load() {
+      setLoading(true);
       setError(null);
       try {
         const params = new URLSearchParams();
@@ -398,12 +400,7 @@ export function InventoryDashboard({ userEmail }: InventoryDashboardProps) {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {loading ? (
-                  <tr>
-                    <td colSpan={7} className="py-16 text-center text-slate-500">
-                      <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#6FC341]" />
-                      Loading inventory...
-                    </td>
-                  </tr>
+                  <InventoryTableRowsSkeleton rows={8} />
                 ) : products.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-16 text-center text-slate-500">
