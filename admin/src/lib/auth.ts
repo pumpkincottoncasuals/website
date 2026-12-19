@@ -3,22 +3,18 @@ import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 
 export function isAuthorizedAdmin(user: User | null): boolean {
-  if (!user) return false;
+  if (!user || !user.email) return false;
 
   const allowedEmails = process.env.ADMIN_EMAILS
     ?.split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
-  if (allowedEmails && allowedEmails.length > 0) {
-    const email = user.email?.toLowerCase() ?? '';
-    const hasAdminRole =
-      user.app_metadata?.role === 'admin' ||
-      user.user_metadata?.role === 'admin';
-    return allowedEmails.includes(email) || hasAdminRole;
+  if (!allowedEmails || allowedEmails.length === 0) {
+    return false;
   }
 
-  return true;
+  return allowedEmails.includes(user.email.toLowerCase());
 }
 
 export async function requireAdminApiAuth(): Promise<
