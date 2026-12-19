@@ -101,7 +101,7 @@ export default function AboutPage() {
 
             <div className="relative aspect-4/3 w-full rounded-md overflow-hidden border border-[#DADADA]">
               <Image
-                src="https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=800&auto=format&fit=crop&q=80"
+                src="https://zspwsphafzebfcwsgpko.supabase.co/storage/v1/object/public/product-images/products/1796655019678-tcq334.jpg"
                 alt="Happy Kids in Cotton"
                 fill
                 className="object-cover"
