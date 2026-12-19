@@ -203,6 +203,11 @@ export default function OrdersPage() {
                         <p className="text-[11px] text-[#757575]">
                           {item.color} • Size {item.size} • Qty {item.quantity}
                         </p>
+                        {item.sku && (
+                          <p className="text-[10px] font-mono text-[#757575]">
+                            SKU: {item.sku.toUpperCase()}
+                          </p>
+                        )}
                       </div>
                       <div className="font-bold text-[#212121]">
                         ₹{item.price * item.quantity}

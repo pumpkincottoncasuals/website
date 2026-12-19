@@ -5,8 +5,17 @@ import {
   validateOrderBody,
 } from '@/lib/orders/create-order';
 import { getRazorpayClient, getRazorpayKeyId } from '@/lib/razorpay/client';
+import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Please sign in to place an order.' },
+      { status: 401 }
+    );
+  }
   let rawBody: Partial<OrderRequestBody>;
   try {
     rawBody = await request.json();

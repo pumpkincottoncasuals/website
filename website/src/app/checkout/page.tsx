@@ -68,6 +68,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const {
     user,
+    isAuthLoading,
     cart,
     clearCart,
     cartCount,
@@ -138,6 +139,10 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      showToast('Please sign in to place your order');
+      return;
+    }
     if (!formData.fullName || !formData.mobile || !formData.houseNo || !formData.pincode) {
       showToast('Please complete all required shipping fields');
       return;
@@ -634,11 +639,27 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
+                {/* Sign-in required notice */}
+                {!isAuthLoading && !user && (
+                  <div className="mt-4 rounded-xs border border-[#FFE082] bg-[#FFF8E1] p-3 text-xs text-[#6D4C41]">
+                    <p className="font-semibold text-[#212121]">Sign in required to place order</p>
+                    <p className="mt-0.5 text-[11px]">
+                      Please sign in or create an account to confirm and track your order.
+                    </p>
+                    <Link
+                      href="/login?next=/checkout"
+                      className="mt-2 inline-block rounded-xs bg-[#212121] px-3 py-1.5 text-[11px] font-bold uppercase text-white hover:bg-[#363636]"
+                    >
+                      Sign In to Continue
+                    </Link>
+                  </div>
+                )}
+
                 {/* Confirm & Place Order CTA */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xs bg-[#6FC341] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#5bb32f] transition-colors disabled:bg-[#9E9E9E]"
+                  disabled={isSubmitting || isAuthLoading || !user}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xs bg-[#6FC341] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[#5bb32f] transition-colors disabled:bg-[#9E9E9E] disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">

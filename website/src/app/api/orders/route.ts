@@ -26,16 +26,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let userId: string | null = null;
-  try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    userId = user?.id ?? null;
-  } catch {
-    userId = null;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Please sign in to place an order.' },
+      { status: 401 }
+    );
   }
 
-  const result = await createOrderAndDeductStock(validation.data, undefined, userId);
+  const result = await createOrderAndDeductStock(validation.data, undefined, user.id);
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
